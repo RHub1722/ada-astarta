@@ -3,10 +3,12 @@ import { motionAllowed } from '../lib/motion';
 import { INTRO_KEY, shouldPlayIntro } from './transition-rules';
 
 /**
- * Only for a glint whose end never arrives (a hidden tab does not advance it); it normally ends 2.5 s after
- * the intro starts (0.9 s delay + 1.6 s, components.css), and this timer starts no earlier than the intro.
+ * Only for a glint whose end never arrives (a hidden tab does not advance it); it normally ends 3.5 s after
+ * the intro starts (1.26 s delay + 2.24 s, components.css), and this timer starts no earlier than the intro.
  */
-const FALLBACK_MS = 3500;
+const FALLBACK_MS = 4500;
+/** The curtain stars light up from the top over the length of the name's rise and the kicker lines. */
+const IGNITE_SEC = 2.24;
 
 function introSeen(): boolean {
   try {
@@ -39,7 +41,7 @@ export function initIntro(): () => void {
   } catch {
     // ignore
   }
-  void whenBackgroundReady().then((bg) => bg.igniteSequence(1.6));
+  void whenBackgroundReady().then((bg) => bg.igniteSequence(IGNITE_SEC));
   let active = true;
   const finish = () => {
     if (!active) return;

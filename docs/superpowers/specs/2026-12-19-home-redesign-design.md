@@ -56,10 +56,10 @@ Order and text as now: kicker «Хроники тьмы и шёлка», the nam
 
 - **Intro:** on the home page, first visit of the session, motion allowed — the same rule as today, and `data-intro` keeps its values `playing` / `played` / `skipped`.
   - `data-intro="playing"` is set before the first paint: by the inline script in the head on a full load, and on `astro:after-swap` for a client-side navigation. So the start state is on screen from the first frame and nothing jumps from visible back to faint when the page finishes loading.
-  - The title image goes from opacity 0.15 with a light blur and brightening to fully sharp over 1.2 s. It is never below 0.15, so it still counts for LCP.
+  - The title image goes from opacity 0.15 with a light blur and brightening to fully sharp over 1.68 s. It is never below 0.15, so it still counts for LCP.
   - The kicker lines grow from the text outwards, and the tagline and buttons fade up from opacity 0.15 (the tagline is the home LCP element).
   - `played` is set when the glint's animation has ended, with a timer as a fallback.
-  - One glint sweeps across the gold after 0.9 s and lasts 1.6 s.
+  - One glint sweeps across the gold after 1.26 s and lasts 2.24 s, so the whole intro takes 3.5 s (the user chose the current intro stretched from 2.5 s to 3.5 s; every timing × 1.4, and the curtain stars ignite over 2.24 s).
   - The background's `igniteSequence` stays.
   - The intro stops using SplitText; `scroll.ts` keeps it for inner-page titles.
 - **Cursor glow:**

@@ -51,6 +51,20 @@ test('the first-visit intro starts faint from the first frame, even when the pag
   expectNoBlink(await page.evaluate(() => (window as unknown as { __intro: IntroSample[] }).__intro));
 });
 
+test('the first-visit intro lasts about 3.5 s, ending when the glint has crossed the gold', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'same timing, checked once');
+  await sampleIntro(page);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'played', { timeout: 10_000 });
+  const samples = await page.evaluate(() => (window as unknown as { __intro: IntroSample[] }).__intro);
+  const start = samples.find((s) => s.intro === 'playing');
+  const end = samples.find((s) => s.intro === 'played');
+  expect(start && end, 'the intro played and ended').toBeTruthy();
+  // the glint runs from 1.26 s to 3.5 s (components.css); the first sampled frame comes a little after the intro started
+  expect(end!.t - start!.t).toBeGreaterThanOrEqual(3300);
+  expect(end!.t - start!.t).toBeLessThan(4300);
+});
+
 test('switching animations off mid-intro shows the whole first screen at once', async ({ page, isMobile }) => {
   test.skip(isMobile, 'same behaviour, checked once');
   // keep the page loading, so the intro is surely still running when animations go off
@@ -66,7 +80,7 @@ test('switching animations off mid-intro shows the whole first screen at once', 
     document.documentElement.dataset.motion = 'off';
     return ['.hero-kicker', '.hero-tagline', '.hero-actions'].map((s) => getComputedStyle(document.querySelector(s)!).opacity);
   });
-  // the tagline and the buttons wait 0.5 s and 0.7 s before fading up; with animations off they must not
+  // the tagline and the buttons wait 0.7 s and 0.98 s before fading up; with animations off they must not
   expect(opacities).toEqual(['1', '1', '1']);
   await expect(page.locator('html')).toHaveAttribute('data-intro', 'played', { timeout: 8000 });
   await expect(page.locator('.hero-title img')).toHaveCSS('opacity', '1');

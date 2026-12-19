@@ -73,16 +73,17 @@ html[data-motion='off'] .title-glint { display: none; }
   .hero-title { width: 94vw; }
 }
 
-/* intro (home, first visit, motion on; data-intro is set before the first paint, see intro.ts): the name
-   brightens from a faint glow, one glint crosses the gold, the kicker lines grow, the rest fades up. Nothing
-   starts below opacity 0.15, so the name and the tagline (the home LCP element) still count for LCP. */
-html[data-intro='playing'] .hero-title img { animation: title-rise 1.2s ease-out both; }
-html[data-intro='playing'] .title-glint { animation: title-glint 1.6s 0.9s ease-in-out both; }
+/* intro (home, first visit, motion on; data-intro is set before the first paint, see intro.ts), 3.5 s in all:
+   the name brightens from a faint glow, the kicker lines grow, the rest fades up, and one glint crosses the
+   gold, ending the intro (intro.ts waits for it). Nothing starts below opacity 0.15, so the name and the
+   tagline (the home LCP element) still count for LCP. */
+html[data-intro='playing'] .hero-title img { animation: title-rise 1.68s ease-out both; }
+html[data-intro='playing'] .title-glint { animation: title-glint 2.24s 1.26s ease-in-out both; }
 html[data-intro='playing'] .hero-kicker::before,
-html[data-intro='playing'] .hero-kicker::after { animation: kicker-line 0.9s 0.2s ease-out both; }
-html[data-intro='playing'] [data-intro-fade] { animation: intro-fade 0.8s ease-out both; }
-html[data-intro='playing'] .hero-tagline[data-intro-fade] { animation-delay: 0.5s; }
-html[data-intro='playing'] .hero-actions[data-intro-fade] { animation-delay: 0.7s; }
+html[data-intro='playing'] .hero-kicker::after { animation: kicker-line 1.26s 0.28s ease-out both; }
+html[data-intro='playing'] [data-intro-fade] { animation: intro-fade 1.12s ease-out both; }
+html[data-intro='playing'] .hero-tagline[data-intro-fade] { animation-delay: 0.7s; }
+html[data-intro='playing'] .hero-actions[data-intro-fade] { animation-delay: 0.98s; }
 @keyframes title-rise { from { opacity: 0.15; filter: blur(3px) brightness(1.6); } }
 @keyframes title-glint { from { background-position: 130% 0; } to { background-position: -30% 0; } }
 @keyframes kicker-line { from { scale: 0 1; } }
