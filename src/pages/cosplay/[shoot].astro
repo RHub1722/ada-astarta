@@ -1,0 +1,24 @@
+---
+import CosplayVitrine from '../../components/CosplayVitrine.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getShoots, type Shoot } from '../../lib/data';
+import { routes } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const shoots = await getShoots();
+  return shoots.map((shoot) => ({ params: { shoot: shoot.id }, props: { shoot, shoots } }));
+}
+
+interface Props {
+  shoot: Shoot;
+  shoots: Shoot[];
+}
+
+const { shoot, shoots } = Astro.props;
+---
+
+<BaseLayout title={`${shoot.data.title} — косплей`} description={`Фотосет «${shoot.data.title}».`}>
+  <PageHeader title="Косплей" lead="Мои персонажи, ожившие благодаря косплеерам и фотографам." crumbs={[{ label: 'Главная', href: routes.home() }, { label: 'Косплей', href: routes.cosplay() }, { label: shoot.data.title }]} />
+  <CosplayVitrine shoots={shoots} currentId={shoot.id} />
+</BaseLayout>

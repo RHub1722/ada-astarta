@@ -1,0 +1,112 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { site } from '../data/site';
+import { characterBookId, characterMeta } from '../lib/content';
+import { getBooks, getCharacters, getPeople, type Shoot } from '../lib/data';
+import { routes } from '../lib/paths';
+import Credits from './Credits.astro';
+import FilterChips from './FilterChips.astro';
+
+interface Props {
+  shoots: Shoot[];
+  currentId: string;
+}
+
+const { shoots, currentId } = Astro.props;
+const current = shoots.find((s) => s.id === currentId);
+if (!current) throw new Error(`Unknown shoot: ${currentId}`);
+
+const [books, characters, people] = await Promise.all([getBooks(), getCharacters(), getPeople()]);
+const characterById = new Map(characters.map((c) => [c.id, c]));
+const bookById = new Map(books.map((b) => [b.id, b]));
+const shootCharacters = current.data.characters.map((ref) => characterById.get(ref.id)!);
+const photos = await Promise.all(
+  current.data.photos.map(async (p) => ({ ...p, full: (await getImage({ src: p.src, width: 1800, format: 'webp' })).src })),
+);
+const [main, ...rest] = photos;
+
+const unique = (ids: string[]) => [...new Set(ids)];
+const characterIds = unique(shoots.flatMap((s) => s.data.characters.map((c) => c.id)));
+const bookIds = unique(characterIds.map(characterBookId));
+const cosplayerIds = unique(shoots.flatMap((s) => s.data.cosplayers.map((c) => c.id)));
+---
+
+<section class="panel vitrine" transition:name="vitrine" aria-labelledby="vitrine-title">
+  <div class="vitrine-main">
+    <a href={main.full} data-lightbox="shoot" data-caption={main.alt}>
+      <Image src={main.src} alt={main.alt} width={1100} loading="eager" />
+    </a>
+  </div>
+  <div class="vitrine-side">
+    <p class="kicker">Фотосет</p>
+    <h2 id="vitrine-title">{current.data.title}</h2>
+    <ul class="vitrine-characters">
+      {
+        shootCharacters.map((c) => (
+          <li>
+            <a href={routes.character(c.id)}>{c.data.name}</a>
+            <span class="muted">
+              {[bookById.get(characterBookId(c.id))?.data.title, characterMeta(c.data)].filter(Boolean).join(' · ')}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    {current.data.description && <p>{current.data.description}</p>}
+    <Credits shoot={current} />
+    {
+      rest.length > 0 && (
+        <ul class="vitrine-thumbs">
+          {rest.map((p) => (
+            <li>
+              <a href={p.full} data-lightbox="shoot" data-caption={p.alt}>
+                <Image src={p.src} alt={p.alt} width={200} height={200} fit="cover" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      shootCharacters.length === 1 && (
+        <p>
+          <a href={routes.character(shootCharacters[0].id)}>Досье персонажа →</a>
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<section class="strip-section" data-filter-scope aria-labelledby="strip-title">
+  <h2 id="strip-title">Все фотосеты</h2>
+  <FilterChips group="book" label="Книга" options={bookIds.map((id) => ({ value: id, label: bookById.get(id)?.data.title ?? id }))} />
+  <FilterChips group="character" label="Персонаж" options={characterIds.map((id) => ({ value: id, label: characterById.get(id)?.data.name ?? id }))} />
+  <FilterChips group="cosplayer" label="Косплеер" options={cosplayerIds.map((id) => ({ value: id, label: people.get(id)?.data.name ?? id }))} />
+  <ul class="strip">
+    {
+      shoots.map((s) => (
+        <li
+          data-filter-item
+          data-filter-book={unique(s.data.characters.map((c) => characterBookId(c.id))).join(' ')}
+          data-filter-character={s.data.characters.map((c) => c.id).join(' ')}
+          data-filter-cosplayer={s.data.cosplayers.map((c) => c.id).join(' ')}
+        >
+          <a href={routes.shoot(s.id)} data-transition="morph" aria-current={s.id === currentId ? 'page' : undefined}>
+            <Image src={s.data.photos[0].src} alt="" width={240} height={300} fit="cover" />
+            <span>{s.data.title}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="muted" data-filter-empty hidden>Ничего не нашлось.</p>
+</section>
+
+<section class="panel cta" aria-labelledby="cta-title">
+  <h2 id="cta-title">Хотите воплотить персонажа?</h2>
+  <p>Напишите мне — расскажу о героях и помогу с референсами.</p>
+  <p>
+    <a class="btn" href={`mailto:${site.email}`}>Написать на почту</a>{" "}
+    <a class="btn" href={site.telegram.href} target="_blank" rel="noopener">Telegram</a>
+  </p>
+</section>
