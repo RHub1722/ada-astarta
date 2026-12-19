@@ -1,0 +1,20 @@
+<dialog class="search-dialog" aria-labelledby="search-title" data-search-dialog data-lenis-prevent>
+  <form method="dialog" class="search-form" role="search">
+    <h2 id="search-title" class="visually-hidden">Поиск по сайту</h2>
+    <label class="visually-hidden" for="search-input">Что ищем?</label>
+    <input
+      id="search-input"
+      type="search"
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+      autocomplete="off"
+      placeholder="Книга, персонаж, художник…"
+      data-search-input
+    />
+    <button type="submit" class="icon-button" value="close" aria-label="Закрыть поиск">✕</button>
+  </form>
+  <div id="search-results" class="search-results" role="listbox" aria-label="Результаты поиска" data-search-results></div>
+  <p class="search-hint muted" data-search-status>Начните вводить — например, «Леонхард» или «Yoma».</p>
+</dialog>

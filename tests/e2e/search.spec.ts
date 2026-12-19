@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test';
+
+test('Ctrl+K opens search and Enter opens the dossier', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard shortcut is a desktop feature');
+  await page.goto('/');
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: 'Поиск по сайту' });
+  await expect(dialog).toBeVisible();
+  await page.getByRole('combobox', { name: 'Что ищем?' }).fill('Леонхард');
+  await expect(dialog.getByRole('option', { name: /Леонхард/ }).first()).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/books\/povelitel-smerti\/leonhard\/$/);
+});
+
+test('the header search button works on phones and groups results', async ({ page }) => {
+  await page.goto('/books/');
+  await page.getByRole('button', { name: 'Поиск', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Что ищем?' }).fill('yoma');
+  await expect(page.getByRole('group', { name: 'Люди' })).toBeVisible();
+  await page.getByRole('option', { name: /Yoma/ }).click();
+  await expect(page).toHaveURL(/\/people\/yoma\/$/);
+});
+
+test('the search index is served as JSON', async ({ request }) => {
+  const res = await request.get('/search-index.json');
+  expect(res.ok()).toBe(true);
+  const records = await res.json();
+  expect(records.some((r: { title: string }) => r.title === 'Шанталь')).toBe(true);
+});
