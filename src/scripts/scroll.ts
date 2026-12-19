@@ -22,12 +22,43 @@ function setLenis(on: boolean): void {
 gsap.ticker.add((time) => lenis?.raf(time * 1000));
 gsap.ticker.lagSmoothing(0);
 
+let main: HTMLElement | null = null;
+let ctx: gsap.Context | null = null;
+
+function setupReveals(root: HTMLElement): void {
+  ctx = gsap.context(() => {
+    for (const el of root.querySelectorAll<HTMLElement>('[data-reveal]')) {
+      if (el.dataset.reveal === 'lines') {
+        gsap.set(el, { opacity: 1 });
+        SplitText.create(el, {
+          type: 'lines',
+          mask: 'lines',
+          autoSplit: true,
+          onSplit: (self) =>
+            gsap.from(self.lines, { yPercent: 100, duration: 0.9, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: el, start: 'top 92%', once: true } }),
+        });
+      } else {
+        gsap.fromTo(el, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+      }
+    }
+    for (const path of root.querySelectorAll<SVGPathElement>('.lace-divider path')) {
+      gsap.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', scrollTrigger: { trigger: path, start: 'top 95%', once: true } });
+    }
+    for (const el of root.querySelectorAll<HTMLElement>('[data-parallax]')) {
+      gsap.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: el, scrub: true } });
+    }
+  }, root);
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+}
+
 onMotionChange(() => {
-  const on = motionAllowed();
-  setLenis(on);
-  if (!on) {
-    ScrollTrigger.getAll().forEach((t) => t.kill());
-    gsap.set('[data-reveal], .lace-divider path', { clearProps: 'opacity,transform,strokeDashoffset' });
+  if (!motionAllowed()) {
+    ctx?.revert();
+    ctx = null;
+    setLenis(false);
+  } else {
+    setLenis(true);
+    if (main && !ctx) setupReveals(main);
   }
 });
 
@@ -36,26 +67,16 @@ export function initScroll(): () => void {
   setLenis(allowed);
   document.documentElement.classList.add('reveal-armed');
   lenis?.resize();
-  const main = document.querySelector<HTMLElement>('main');
-  if (!allowed || !main) return () => {};
-
-  const ctx = gsap.context(() => {
-    for (const el of main.querySelectorAll<HTMLElement>('[data-reveal]')) {
-      if (el.dataset.reveal === 'lines') {
-        gsap.set(el, { opacity: 1 });
-        const split = SplitText.create(el, { type: 'lines', mask: 'lines' });
-        gsap.from(split.lines, { yPercent: 100, duration: 0.9, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
-      } else {
-        gsap.fromTo(el, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
-      }
-    }
-    for (const path of main.querySelectorAll<SVGPathElement>('.lace-divider path')) {
-      gsap.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', scrollTrigger: { trigger: path, start: 'top 95%', once: true } });
-    }
-    for (const el of main.querySelectorAll<HTMLElement>('[data-parallax]')) {
-      gsap.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: el, scrub: true } });
-    }
-  }, main);
-  requestAnimationFrame(() => ScrollTrigger.refresh());
-  return () => ctx.revert();
+  main = document.querySelector<HTMLElement>('main');
+  if (allowed && main) setupReveals(main);
+  const mine = main;
+  const fontsReady = document.fonts?.ready.then(() => {
+    if (main === mine) ScrollTrigger.refresh();
+  });
+  void fontsReady;
+  return () => {
+    ctx?.revert();
+    ctx = null;
+    main = null;
+  };
 }

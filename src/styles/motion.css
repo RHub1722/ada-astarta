@@ -26,3 +26,7 @@ html.star-cursor .cursor { position: fixed; inset: 0; z-index: 200; display: blo
 .cursor-star { position: absolute; top: 0; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c.7 6 3.3 9 11 11-7.7 2-10.3 5-11 11-.7-6-3.3-9-11-11 7.7-2 10.3-5 11-11Z' fill='%23f3d68a'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 6px rgb(243 214 138 / 0.8)); transition: scale 0.2s ease, opacity 0.2s ease; }
 .cursor.is-hover .cursor-star { scale: 1.6; }
 .cursor.is-text .cursor-star, .cursor.is-away .cursor-star { opacity: 0; }
+
+html.star-cursor:has(dialog[open]) * { cursor: auto; }
+html.star-cursor:has(dialog[open]) input, html.star-cursor:has(dialog[open]) textarea { cursor: text; }
+html:has(dialog[open]) .cursor-star { opacity: 0; }
