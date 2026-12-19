@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { coverLayout, toScreen } from '../../src/background/layout';
 
 type IntroSample = { t: number; intro: string; tagline: number; actions: number };
 
@@ -101,6 +102,85 @@ test('gold lights up under the mouse over the name', async ({ page, isMobile }) 
   await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2, { steps: 3 });
   await expect.poll(() => page.locator('.title-glow').evaluate((el) => (el as HTMLElement).style.getPropertyValue('--mx'))).toMatch(/px$/);
 });
+
+test('leaving the name puts the glow out, even with a frame already queued', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no mouse on phones');
+  await page.goto('/');
+  const glow = page.locator('.title-glow');
+  const box = (await page.locator('.hero-title').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2, { steps: 3 });
+  await expect.poll(() => glow.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--mx'))).toMatch(/px$/);
+  // a move queues a paint for the next frame; leaving in the same task must cancel it
+  const mx = await page.evaluate(async () => {
+    const hero = document.querySelector('.hero')!;
+    const r = document.querySelector('.hero-title')!.getBoundingClientRect();
+    hero.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', clientX: r.x + 40, clientY: r.y + 40, bubbles: true }));
+    hero.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return (document.querySelector('.title-glow') as HTMLElement).style.getPropertyValue('--mx');
+  });
+  expect(mx).toBe('');
+});
+
+test.describe('on a 375px phone at 2× density', () => {
+  test.use({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 });
+
+  test('the name loads the picture that matches its 94vw width', async ({ page }) => {
+    await page.goto('/');
+    const img = page.locator('.hero-title img');
+    await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).currentSrc)).not.toBe('');
+    const { currentSrc, srcset, width } = await img.evaluate((el) => {
+      const i = el as HTMLImageElement;
+      return { currentSrc: i.currentSrc, srcset: i.srcset, width: i.getBoundingClientRect().width };
+    });
+    expect(width).toBeCloseTo(375 * 0.94, 0);
+    // 94vw × 2 ≈ 705 device pixels: the 640 px file would be upscaled
+    const large = srcset.split(',').map((c) => c.trim().split(/\s+/)).find(([, w]) => w === '1220w')![0];
+    expect(new URL(currentSrc).pathname).toBe(large);
+  });
+});
+
+/**
+ * Where the curtain's bright band starts on screen, computed the way the background places it:
+ * the stage (`[data-bg-stage]`, 40 px taller than the viewport at each end) shows curtain.webp with
+ * object-fit: cover, and the band starts at `bandTop` of the picture's height (curtain-stars.json).
+ */
+async function bandLine(page: Page): Promise<number> {
+  const stars = (await (await page.request.get('/bg/curtain-stars.json')).json()) as { width: number; height: number; bandTop: number };
+  const stage = (await page.locator('[data-bg-stage]').boundingBox())!;
+  return stage.y + toScreen(coverLayout(stage.width, stage.height, stars.width, stars.height), 0, stars.bandTop)[1];
+}
+
+for (const [width, height] of [
+  [1024, 768],
+  [1366, 768],
+  [1536, 730],
+  [1440, 900],
+] as const) {
+  test.describe(`on a ${width}×${height} screen`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('the whole first screen sits above the curtain band, buttons in one row', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'desktop layout');
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-intro', 'played', { timeout: 8000 });
+      const band = await bandLine(page);
+      const [a, b] = await page.locator('.hero-actions .btn').all();
+      const boxA = (await a.boundingBox())!;
+      const boxB = (await b.boundingBox())!;
+      expect(Math.abs(boxA.y - boxB.y), 'both buttons on one row').toBeLessThan(1);
+      for (const box of [boxA, boxB]) {
+        // the bottom gem hangs 7/80 of the button's height below it (ornaments.css .btn::after)
+        expect(box.y + box.height * (1 + 7 / 80), `button bottom vs band at ${Math.round(band)} px`).toBeLessThanOrEqual(band);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(width);
+      }
+      const kicker = (await page.locator('.hero-kicker').boundingBox())!;
+      expect(kicker.y, 'kicker below the header').toBeGreaterThanOrEqual(64);
+    });
+  });
+}
 
 test.describe('on a 375px phone', () => {
   test.use({ viewport: { width: 375, height: 812 } });

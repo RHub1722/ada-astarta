@@ -5,14 +5,45 @@
 .breadcrumbs li + li::before { content: '→'; margin-right: 0.4rem; color: var(--gold); }
 .breadcrumbs a { color: var(--ivory); }
 
-.hero { display: grid; gap: 1.1rem; justify-items: center; place-content: center; min-height: calc(100svh - var(--header-h)); padding: 1rem 0 clamp(5rem, 18vh, 12rem); text-align: center; }
+/* First screen: as in the mockup, all of it ends above the curtain's bright band. The band starts at
+   bandTop = 0.7503 of curtain.webp's height (public/bg/curtain-stars.json); the picture covers the stage,
+   which is the viewport plus 40px above and below (background.css), like object-fit: cover (layout.ts).
+   So on screen the band starts at 0.7503 × (100svh + 80px) − 40px while the picture's height fills the
+   stage, and at 50svh + 0.2503 × 941/1672 × 100vw once its width does (wide, short screens): --band.
+   The hero's content box ends --band-gap above that line, and the name narrows on short screens so the
+   rest of the stack (--hero-rest: kicker line, three gaps, the tagline's margins and two lines, one row of
+   buttons with their margins) still fits in it. Tall screens keep the name at min(80vw, 1060px). */
+.hero {
+  --band: max(75.03svh + 20px, 50svh + 14.09vw);
+  --band-gap: 0.5rem;
+  --hero-gap: 1.1rem;
+  --hero-btn-h: 4.8rem;
+  --tagline-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  --hero-rest: calc(0.82rem * 1.65 + 3 * var(--hero-gap) + 1rem + 2 * 1.65 * var(--tagline-size) + var(--hero-btn-h) + 0.7rem);
+  display: grid;
+  gap: var(--hero-gap);
+  justify-items: center;
+  /* centred vertically only: the column stays full width, so the buttons' row is not limited to the
+     width of the name or the tagline */
+  align-content: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: 1rem 0 calc(100svh - var(--band) + var(--band-gap));
+  text-align: center;
+}
 /* kicker between two gold lines that end in diamonds next to the text */
 .hero-kicker { display: flex; align-items: center; gap: 1.1em; margin: 0; color: var(--gold-light); font-size: 0.82rem; letter-spacing: 0.42em; }
 .hero-kicker::before,
 .hero-kicker::after { content: ''; flex: none; width: clamp(2.5rem, 9vw, 7.5rem); height: 9px; background: var(--diamond) right center / 8px 8px no-repeat, linear-gradient(90deg, transparent, var(--gold)) left center / calc(100% - 12px) 1px no-repeat; transform-origin: right center; }
 .hero-kicker::after { background: var(--diamond) left center / 8px 8px no-repeat, linear-gradient(270deg, transparent, var(--gold)) right center / calc(100% - 12px) 1px no-repeat; transform-origin: left center; }
-/* the name: the mockup picture; glow and glint are masked by it (--title-mask is set in index.astro) */
-.hero-title { position: relative; width: min(80vw, 1060px); margin: 0; line-height: 0; }
+/* the name: the mockup picture (1220×392); glow and glint are masked by it (--title-mask is set in
+   index.astro). Its height is what is left of the content box above the band; keep `sizes` in index.astro
+   in step with this width. */
+.hero-title {
+  position: relative;
+  width: min(80vw, 1060px, max(18rem, (var(--band) - var(--band-gap) - var(--header-h) - 1rem - var(--hero-rest)) * 1220 / 392));
+  margin: 0;
+  line-height: 0;
+}
 .hero-title img { width: 100%; height: auto; }
 .title-glow,
 .title-glint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; -webkit-mask: var(--title-mask) center / 100% 100% no-repeat; mask: var(--title-mask) center / 100% 100% no-repeat; }
@@ -21,11 +52,21 @@
 html[data-motion='off'] .title-glow,
 html[data-motion='off'] .title-glint { display: none; }
 @media not ((hover: hover) and (pointer: fine)) { .title-glow { display: none; } }
-.hero-tagline { max-width: 36em; margin: 0.4rem 0 0.6rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-style: italic; text-shadow: 0 2px 12px #000; }
+.hero-tagline { max-width: 36em; margin: 0.4rem 0 0.6rem; font-size: var(--tagline-size); font-style: italic; text-shadow: 0 2px 12px #000; }
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; justify-self: stretch; gap: 1.4rem 2.4rem; }
-.hero-actions .btn { --btn-h: 4.8rem; min-width: min(23rem, 100%); font-size: 1.2rem; letter-spacing: 0.2em; }
+.hero-actions .btn { --btn-h: var(--hero-btn-h); min-width: min(23rem, 100%); font-size: 1.2rem; letter-spacing: 0.2em; }
+/* laptop widths and short screens: smaller cartouches, so both buttons share a row from 900px up and
+   more of the height goes to the name */
+@media (width > 480px) and (width < 1200px), (width > 480px) and (height < 920px) {
+  .hero { --hero-btn-h: 4.2rem; }
+  .hero-actions .btn { min-width: min(18rem, 100%); font-size: 1rem; letter-spacing: 0.16em; }
+}
+@media (width > 480px) and (height < 920px) { .hero { --hero-gap: 0.8rem; } }
 @media (max-width: 480px) {
-  .hero-actions .btn { --btn-h: 3.8rem; gap: 0.6em; font-size: 0.9rem; letter-spacing: 0.12em; }
+  /* the column can be wider than the container here (the 94vw name; the Telegram button at 320px), and
+     centring it keeps it on screen */
+  .hero { --hero-btn-h: 3.8rem; justify-content: center; }
+  .hero-actions .btn { gap: 0.6em; font-size: 0.9rem; letter-spacing: 0.12em; }
   .hero-kicker { font-size: 0.7rem; letter-spacing: 0.24em; gap: 0.7em; }
   .hero-kicker::before,
   .hero-kicker::after { width: 1.6rem; }

@@ -23,6 +23,9 @@ export function initHeroGlow(): () => void {
     if (!frame) frame = requestAnimationFrame(paint);
   };
   const onLeave = () => {
+    // a paint queued by the last move would light the gold again after the pointer has gone
+    cancelAnimationFrame(frame);
+    frame = 0;
     glow.style.removeProperty('--mx');
     glow.style.removeProperty('--my');
   };

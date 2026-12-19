@@ -16,6 +16,11 @@ const latestNews = news.slice(0, 2);
 const featured = shoots[0];
 // the glow and glint layers are masked by the title picture, so light lands only on the gold
 const titleMask = await getImage({ src: titleArt, width: 640, format: 'webp' });
+// The name's rendered width (.hero-title in components.css): 94vw on phones; otherwise 80vw, at most
+// 1060px, and on short screens what fits above the curtain band. `sizes` resolves rem against 16px, so the
+// band rule is in px: 342px = 18rem at 19px, and 340px ≈ band gap + header + top padding + the rest of the
+// stack on a short screen (≈ 9.5 + 64 + 19 + 250); the real rest is a little taller, so this errs larger.
+const titleSizes = '(max-width: 480px) 94vw, min(80vw, 1060px, max(342px, (max(75.03vh + 20px, 50vh + 14.09vw) - 340px) * 3.11))';
 ---
 
 <BaseLayout page="home">
@@ -23,7 +28,7 @@ const titleMask = await getImage({ src: titleArt, width: 640, format: 'webp' });
     <p class="kicker hero-kicker" data-intro-fade>{site.kicker}</p>
     <h1 id="hero-title" class="hero-title" style={`--title-mask: url("${titleMask.src}")`}>
       <span class="visually-hidden">{site.author}</span>
-      <Image src={titleArt} alt="" widths={[640, 1220]} sizes="min(80vw, 1060px)" format="webp" loading="eager" fetchpriority="high" />
+      <Image src={titleArt} alt="" widths={[640, 1220]} sizes={titleSizes} format="webp" loading="eager" fetchpriority="high" />
       <span class="title-glow" aria-hidden="true"></span>
       <span class="title-glint" aria-hidden="true"></span>
     </h1>
