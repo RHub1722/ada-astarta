@@ -15,9 +15,7 @@ export function initCursor(): void {
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   const star = root.querySelector<HTMLElement>('.cursor-star')!;
   const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
-  // The spark canvas gets its 2D context and full-screen backing store only once a mouse moves
-  // with the star cursor on: touch devices never pay for them.
-  let ctx: CanvasRenderingContext2D | null = null;
+  const ctx = canvas.getContext('2d')!;
   const sparks: Spark[] = [];
   let raf = 0;
   let last = performance.now();
@@ -27,22 +25,13 @@ export function initCursor(): void {
   const enabled = () => fine.matches && motionAllowed();
   const applyClass = () => document.documentElement.classList.toggle('star-cursor', enabled());
   const resize = () => {
-    if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = window.innerWidth * dpr;
     canvas.height = window.innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
-  const ensureCanvas = (): CanvasRenderingContext2D | null => {
-    if (!ctx) {
-      ctx = canvas.getContext('2d');
-      resize();
-    }
-    return ctx;
-  };
   const tick = (now: number) => {
     raf = 0;
-    if (!ctx) return;
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -76,7 +65,7 @@ export function initCursor(): void {
     if (lastX < 0) {
       lastX = e.clientX;
       lastY = e.clientY;
-    } else if (Math.hypot(e.clientX - lastX, e.clientY - lastY) > 14 && sparks.length < 60 && ensureCanvas()) {
+    } else if (Math.hypot(e.clientX - lastX, e.clientY - lastY) > 14 && sparks.length < 60) {
       sparks.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40, life: 0.6 });
       lastX = e.clientX;
       lastY = e.clientY;
@@ -92,5 +81,6 @@ export function initCursor(): void {
   fine.addEventListener('change', applyClass);
   onMotionChange(applyClass);
   document.addEventListener('astro:after-swap', applyClass);
+  resize();
   applyClass();
 }

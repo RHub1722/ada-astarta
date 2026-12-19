@@ -13,11 +13,13 @@ import { initSearch } from './search-ui';
 import { initTilt } from './tilt';
 import './transitions';
 
+// The cursor stays in module evaluation: deferred, its 2D canvas context became a separate long task
+// after paint (measured: worse Lighthouse TBT on both measured pages).
+initCursor();
 onMotionChange(applyMotionAttr);
 document.addEventListener('astro:after-swap', applyMotionAttr);
 // Decoration starts after the first paint so it never delays the page's main content.
 afterPaint(mountBackground);
-afterPaint(initCursor);
 
 onPage(initHeader);
 onPage(initFilters);
