@@ -78,15 +78,16 @@ export class CurtainGL {
     gl.uniform2f(this.uniforms.uImg, image.naturalWidth, image.naturalHeight);
   }
 
-  static create(canvas: HTMLCanvasElement, image: HTMLImageElement, bandTop: number): CurtainGL | null {
+  /** `allowSoftware` lets tests run the shader on a software renderer (SwiftShader in headless Chromium). */
+  static create(canvas: HTMLCanvasElement, image: HTMLImageElement, bandTop: number, allowSoftware = false): CurtainGL | 'software' | 'failed' {
     const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false });
-    if (!gl) return null;
-    if (isSoftwareRenderer(rendererName(gl))) return null;
+    if (!gl) return 'failed';
+    if (!allowSoftware && isSoftwareRenderer(rendererName(gl))) return 'software';
     try {
       return new CurtainGL(gl, image, bandTop);
     } catch (error) {
       console.warn('Curtain shader disabled:', error);
-      return null;
+      return 'failed';
     }
   }
 

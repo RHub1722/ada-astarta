@@ -25,17 +25,44 @@ test('the animation toggle switches effects off and remembers it', async ({ page
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
 });
 
-test('effects come back after being switched off and on again', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'same code path; keeps the run short');
-  await page.goto('/');
-  const bg = page.locator('[data-bg]');
-  await expect(bg).toHaveAttribute('data-tier', /full|low/);
-  const before = await bg.getAttribute('data-tier');
-  const toggle = page.getByRole('button', { name: 'Анимации' });
-  await toggle.click();
-  await expect(bg).toHaveAttribute('data-tier', 'off');
-  await toggle.click();
-  await expect(bg).toHaveAttribute('data-tier', before!);
+test.describe('with software WebGL allowed (test-only opt-in)', () => {
+  test.beforeEach(async ({ page }) => {
+    // Headless Chromium renders WebGL with SwiftShader, which the site rejects; opt in so the
+    // WebGL curtain (tier 'full') is really created and the off → on toggle covers it.
+    await page.addInitScript(() => {
+      (window as unknown as { __ADA_ALLOW_SOFTWARE_GL__?: boolean }).__ADA_ALLOW_SOFTWARE_GL__ = true;
+    });
+  });
+
+  test('effects come back after being switched off and on again', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'same code path; keeps the run short');
+    await page.goto('/');
+    const bg = page.locator('[data-bg]');
+    // the WebGL curtain is created once the page is idle
+    await expect(bg).toHaveAttribute('data-gl', 'ready', { timeout: 10_000 });
+    // A slow software renderer may legitimately trip the <40 fps probe and fall back to 'low'.
+    const tier = async () => {
+      const [t, downgraded] = await Promise.all([bg.getAttribute('data-tier'), bg.getAttribute('data-downgraded')]);
+      return downgraded === 'true' && t === 'low' ? 'low (downgraded)' : t;
+    };
+    await expect.poll(tier).toMatch(/^(full|low \(downgraded\))$/);
+
+    const toggle = page.getByRole('button', { name: 'Анимации' });
+    await toggle.click();
+    await expect(bg).toHaveAttribute('data-tier', 'off');
+    await expect(page.locator('[data-bg-gl]')).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    // the same WebGL context is reused, so the curtain comes back without a reload
+    await expect(bg).toHaveAttribute('data-gl', 'ready');
+    await expect.poll(tier).toMatch(/^(full|low \(downgraded\))$/);
+    if ((await tier()) === 'low (downgraded)') {
+      test.info().annotations.push({ type: 'note', description: 'FPS probe downgraded to low; WebGL tier assertion skipped' });
+      return;
+    }
+    await expect(bg).toHaveAttribute('data-tier', 'full');
+    await expect(page.locator('[data-bg-gl]')).toBeVisible();
+  });
 });
 
 test('data-motion survives a client-side navigation', async ({ page, isMobile }) => {

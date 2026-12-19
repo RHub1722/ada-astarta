@@ -22,6 +22,12 @@ const NOOP: BackgroundController = { tier: 'off', igniteSequence() {} };
 
 const NO_BURST = 'a, button, input, textarea, select, label, summary, dialog, .panel, [data-no-burst]';
 
+/** WebGL curtain state, exposed as `data-gl` on `[data-bg]`. */
+type GlState = 'pending' | 'ready' | 'software' | 'failed' | 'none';
+
+/** Test-only opt-in (set by Playwright before the page loads): run the shader on a software renderer. */
+const allowSoftwareGl = () => (window as Window & { __ADA_ALLOW_SOFTWARE_GL__?: unknown }).__ADA_ALLOW_SOFTWARE_GL__ === true;
+
 export function mountBackground(): void {
   const root = document.querySelector<HTMLElement>('[data-bg]');
   if (!root) {
@@ -30,6 +36,7 @@ export function mountBackground(): void {
   }
   if (root.dataset.mounted === 'true') return;
   root.dataset.mounted = 'true';
+  root.dataset.gl = 'pending' satisfies GlState;
   const stage = root.querySelector<HTMLElement>('[data-bg-stage]')!;
   const img = root.querySelector<HTMLImageElement>('.bg-image')!;
   const glCanvas = root.querySelector<HTMLCanvasElement>('[data-bg-gl]')!;
@@ -41,6 +48,7 @@ export function mountBackground(): void {
     .catch((error) => {
       console.warn('Background disabled:', error);
       root.dataset.tier = 'off';
+      root.dataset.gl = 'none' satisfies GlState;
       resolveReady(NOOP);
     });
 }
@@ -81,10 +89,12 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
       probe.push(dt * 1000);
       if (probe.length === 90 && fpsTooLow(probe)) {
         downgraded = true;
+        root.dataset.downgraded = 'true';
         apply();
       }
     }
-    if (!document.hidden && ((gl && tier === 'full') || busy)) raf = requestAnimationFrame(frame);
+    // apply() above may already have scheduled the next frame through kick()
+    if (!raf && !document.hidden && ((gl && tier === 'full') || busy)) raf = requestAnimationFrame(frame);
   };
 
   const kick = () => {
@@ -93,12 +103,25 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
     raf = requestAnimationFrame(frame);
   };
 
+  const setGl = (state: GlState) => {
+    root.dataset.gl = state;
+  };
+
   const apply = () => {
-    let next = pickTier({ motion: motionAllowed(), deviceMemory: nav.deviceMemory, cores: navigator.hardwareConcurrency });
+    const device = { deviceMemory: nav.deviceMemory, cores: navigator.hardwareConcurrency };
+    let next = pickTier({ motion: motionAllowed(), ...device });
     if (downgraded && next === 'full') next = 'low';
     if (next === 'full' && !gl && !glFailed && glAllowed) {
-      gl = CurtainGL.create(glCanvas, img, data.bandTop);
-      if (!gl) glFailed = true;
+      const made = CurtainGL.create(glCanvas, img, data.bandTop, allowSoftwareGl());
+      if (made instanceof CurtainGL) {
+        gl = made;
+        setGl('ready');
+      } else {
+        glFailed = true;
+        setGl(made);
+      }
+    } else if (glAllowed && !gl && !glFailed && pickTier({ motion: true, ...device }) !== 'full') {
+      setGl('none'); // a low-end device never gets the WebGL curtain
     }
     if (next === 'full' && !gl) next = 'low';
     tier = next;
