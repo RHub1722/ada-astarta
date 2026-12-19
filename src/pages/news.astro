@@ -10,7 +10,7 @@ const news = await getNews();
 
 <BaseLayout title="Новости" description="Новости Ады Астарты.">
   <PageHeader title="Новости" crumbs={[{ label: 'Главная', href: routes.home() }, { label: 'Новости' }]} />
-  <div class="news-grid">
+  <div class="news-grid panel-stack">
     {
       news.map((n) => (
         <div class="panel">

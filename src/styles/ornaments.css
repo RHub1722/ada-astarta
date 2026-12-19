@@ -101,13 +101,20 @@
   pointer-events: none;
 }
 
-/* section heading: centred between gold lines that end in diamonds next to the text */
-.panel > h2:first-child { display: flex; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
+/* a grid of panels (each news card on /news/): grids do not collapse margins, so the grid carries the
+   panel spacing instead, the same 4.2rem that lets each crown clear the panel above it */
+.panel-stack { display: grid; gap: 4.2rem; margin-block: 4.2rem; }
+.panel-stack > .panel { margin-block: 0; }
+
+/* section heading: centred between gold lines that end in diamonds next to the text. The lines give way
+   to a long word on narrow phones (at 320px «Сотрудничество» alone is 218 of the heading's 241px), down to
+   nothing, so the heading never gets wider than its panel. */
+.panel > h2:first-child { display: flex; align-items: center; justify-content: center; gap: clamp(0.5rem, 3vw, 1rem); text-align: center; }
 .panel > h2:first-child::before,
 .panel > h2:first-child::after {
   content: '';
-  flex: none;
-  width: clamp(2rem, 8vw, 6rem);
+  flex: 0 1 clamp(2rem, 8vw, 6rem);
+  min-width: 0;
   height: 10px;
   background: var(--diamond) right center / 9px 9px no-repeat, linear-gradient(90deg, transparent, var(--gold)) left center / calc(100% - 13px) 1px no-repeat;
 }

@@ -44,6 +44,34 @@ test('book covers, news pictures and the cosplay teaser sit in gold frames', asy
   expect(frame.y + frame.height - (clip.y + clip.height)).toBeGreaterThanOrEqual(8);
 });
 
+test('crowned news cards on /news/ sit one panel spacing apart', async ({ page }) => {
+  await page.goto('/news/');
+  const panels = await page.locator('.news-grid > .panel').all();
+  expect(panels.length).toBeGreaterThan(1);
+  const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  for (let i = 1; i < panels.length; i++) {
+    const above = (await panels[i - 1].boundingBox())!;
+    const below = (await panels[i].boundingBox())!;
+    // 4.2rem between panels lets the star above each one clear the panel before it (spec «Crowned panel»)
+    expect(below.y - (above.y + above.height)).toBeCloseTo(4.2 * rem, 0);
+  }
+});
+
+test.describe('on a 320px phone', () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  for (const path of ['/contacts/', '/about/']) {
+    test(`panel headings fit their panels on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      for (const h2 of await page.locator('.panel > h2:first-child').all()) {
+        const { scrollWidth, clientWidth } = await h2.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+        expect(scrollWidth, await h2.innerText()).toBeLessThanOrEqual(clientWidth);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    });
+  }
+});
+
 test('platform links are small cartouches that open in a new tab', async ({ page }) => {
   await page.goto('/contacts/');
   const link = page.getByRole('link', { name: 'Author.Today', exact: true }).first();
