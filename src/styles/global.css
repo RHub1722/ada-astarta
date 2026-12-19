@@ -59,10 +59,26 @@ body[data-page='home'] .page { padding-top: var(--header-h); }
 .chip { padding: 0.3em 0.9em; border: 1px solid rgb(217 178 94 / 0.5); border-radius: 999px; background: transparent; color: var(--ivory); font: inherit; font-size: 0.8rem; cursor: pointer; }
 .chip[aria-pressed='true'] { border-color: var(--gold); background: var(--gold); color: var(--night); }
 
-.lace-divider { position: relative; display: flex; align-items: center; justify-content: center; max-width: 420px; margin: 1.2rem auto 2rem; color: var(--lace); }
-.lace-divider svg { width: 100%; height: 18px; overflow: visible; }
-.lace-divider path { fill: none; stroke: currentColor; stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: 0.8; }
-.lace-glyph { position: absolute; color: var(--gold); font-size: 0.9rem; text-shadow: 0 0 10px var(--night); }
+/* lace under page titles: LaceDivider.astro, drawn by scripts/lace.ts */
+.lace-divider { max-width: 420px; margin: 1rem auto 1.6rem; }
+.lace-divider svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lace-line, .lace-swag { fill: none; stroke: rgb(244 241 234 / 0.8); stroke-width: 1.2; stroke-linecap: round; }
+.lace-thread, .lace-tassel line { stroke: var(--gold); stroke-width: 1; }
+.lace-tassel circle { fill: var(--gold); }
+.lace-star path { fill: var(--gold-light); filter: drop-shadow(0 0 3px rgb(243 214 138 / 0.9)); }
+.lace-halo { fill: var(--gold-light); filter: blur(5px); opacity: 0; }
+/* once drawn the star sways on with the pendulum's period (LACE.PERIOD, LACE.SWAY), crossing the middle
+   towards the left first as the drawing hands over, and glows softly */
+.lace-divider[data-lace='done'] .lace-pendant { animation: lace-sway 1.5s linear infinite; }
+.lace-divider[data-lace='done'] .lace-halo { animation: lace-glow 2.9s ease-in-out infinite; }
+@keyframes lace-sway {
+  0% { rotate: 0deg; animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); }
+  25% { rotate: -2.5deg; animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); }
+  50% { rotate: 0deg; animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); }
+  75% { rotate: 2.5deg; animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); }
+  100% { rotate: 0deg; }
+}
+@keyframes lace-glow { 50% { opacity: 0.4; } }
 
 .site-header { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 1rem; height: var(--header-h); padding: 0 clamp(1rem, 3vw, 2rem); border-bottom: 1px solid rgb(217 178 94 / 0.2); transition: transform 0.35s ease; }
 .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(7 11 29 / 0.92), rgb(7 11 29 / 0.6)); backdrop-filter: blur(8px); }

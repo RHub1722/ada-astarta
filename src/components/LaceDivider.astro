@@ -1,7 +1,31 @@
+---
+import { CX, LACE, STAR_Y, swagPairs, swagPath, tassels } from '../lib/lace';
+
+/* Drawn complete: that is what shows with animations off. scripts/lace.ts empties it and drapes it again
+   when it comes into view (src/lib/lace.ts has the geometry and the timing). */
+const STAR_D = 'M12 1c.7 6 3.3 9 11 11-7.7 2-10.3 5-11 11-.7-6-3.3-9-11-11 7.7-2 10.3-5 11-11Z';
+const half = LACE.STAR / 2;
+---
+
 <div class="lace-divider" aria-hidden="true">
-  <svg viewBox="0 0 240 18" preserveAspectRatio="none" focusable="false">
-    <path pathLength="1" d="M0 3 H240"></path>
-    <path pathLength="1" d="M0 3 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0"></path>
+  <svg viewBox={`0 0 ${LACE.W} ${LACE.H}`} focusable="false">
+    <path class="lace-line" d={`M${CX} ${LACE.Y} H0`}></path>
+    <path class="lace-line" d={`M${CX} ${LACE.Y} H${LACE.W}`}></path>
+    {swagPairs.map((pair, k) => pair.map((i) => <path class="lace-swag" data-k={k} data-i={i} d={swagPath(i, LACE.DEPTH)} />))}
+    {
+      tassels.map(({ d, x }) => (
+        <g class="lace-tassel" data-d={d}>
+          <line x1={x} y1={LACE.Y} x2={x} y2={LACE.Y + LACE.TASSEL}></line>
+          <circle cx={x} cy={LACE.Y + LACE.TASSEL + 1} r="1.4"></circle>
+        </g>
+      ))
+    }
+    <g class="lace-pendant" style={`transform-origin: ${CX}px ${LACE.Y}px`}>
+      <line class="lace-thread" x1={CX} y1={LACE.Y} x2={CX} y2={LACE.Y + LACE.THREAD}></line>
+      <g class="lace-star" transform={`translate(${CX} ${STAR_Y})`}>
+        <circle class="lace-halo" r="8"></circle>
+        <path d={STAR_D} transform={`translate(${-half} ${-half}) scale(${LACE.STAR / 24})`}></path>
+      </g>
+    </g>
   </svg>
-  <span class="lace-glyph">✦</span>
 </div>
