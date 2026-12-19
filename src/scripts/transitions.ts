@@ -1,4 +1,4 @@
-import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
+import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { gsap } from 'gsap';
 import { motionAllowed } from '../lib/motion';
 import { shouldUseCurtain } from './transition-rules';
@@ -83,6 +83,16 @@ document.addEventListener('astro:before-preparation', (event) => {
       throw err;
     }
   };
+});
+
+// Astro only drops view-transition animations for the system reduced-motion setting; the site's own
+// switch must stop the cover morph and the root crossfade too.
+document.addEventListener('astro:before-swap', (event) => {
+  if (motionAllowed()) return;
+  const vt = (event as TransitionBeforeSwapEvent).viewTransition as ViewTransition | undefined;
+  if (!vt) return;
+  vt.ready.catch(() => {}); // a skipped transition rejects `ready`
+  vt.skipTransition();
 });
 
 document.addEventListener('astro:page-load', openCurtain);

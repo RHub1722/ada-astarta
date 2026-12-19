@@ -3,6 +3,7 @@ html[data-motion='on']:not(.reveal-armed) [data-reveal] { animation: reveal-fall
 @keyframes reveal-fallback { to { opacity: 1; } }
 html[data-motion='on'].reveal-armed .lace-divider path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='off'] *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
+html[data-motion='off']::view-transition-group(*), html[data-motion='off']::view-transition-old(*), html[data-motion='off']::view-transition-new(*) { animation: none !important; }
 
 [data-tilt] { transform: perspective(900px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)); transition: transform 0.25s ease; transform-style: preserve-3d; }
 .book-glint { position: absolute; inset: 0; background: radial-gradient(circle at calc(var(--gx, 50) * 1%) calc(var(--gy, 50) * 1%), rgb(255 240 200 / 0.35), transparent 45%); mix-blend-mode: screen; opacity: 0; transition: opacity 0.3s; pointer-events: none; }

@@ -33,6 +33,28 @@ test('opening a book morphs the cover without the curtain', async ({ page, isMob
   expect((await page.locator('.curtain-left').boundingBox())!.x + (await page.locator('.curtain-left').boundingBox())!.width).toBeLessThanOrEqual(0);
 });
 
+test('with animations switched off, opening a book skips the view-transition animation', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'same behaviour, checked once');
+  await page.goto('/books/');
+  await page.getByRole('button', { name: 'Анимации' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  // A native ViewTransition's `ready` promise fulfils when its pseudo-element animation is about to
+  // start and rejects when the transition was skipped, so it records deterministically whether the
+  // cover morph / root crossfade ran. The listener runs after the site's own before-swap handler.
+  await page.evaluate(() => {
+    const w = window as unknown as { __vt?: string };
+    w.__vt = 'pending';
+    document.addEventListener('astro:before-swap', (event) => {
+      const vt = (event as Event & { viewTransition?: ViewTransition }).viewTransition;
+      if (!vt) w.__vt = 'no view transition';
+      else vt.ready.then(() => (w.__vt = 'animated'), () => (w.__vt = 'skipped'));
+    }, { once: true });
+  });
+  await page.getByRole('link', { name: /Разорвать Оковы/ }).first().click();
+  await expect(page).toHaveURL(/\/books\/razorvat-okovy\/$/);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __vt?: string }).__vt)).toBe('skipped');
+});
+
 test('the intro plays once per session on the home page', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-intro', 'played', { timeout: 8000 });
