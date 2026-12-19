@@ -47,10 +47,12 @@ test('the home page shows news, books and the cosplay teaser', async ({ page }) 
 
 test('the book filter works after a client-side navigation to the characters page', async ({ page, isMobile }) => {
   await page.goto('/about/');
+  await page.evaluate(() => { (window as unknown as { __spa?: boolean }).__spa = true; });
   if (isMobile) await page.getByRole('button', { name: 'Меню', exact: true }).click();
   await page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name: 'Персонажи' }).click();
   await page.waitForURL(/\/characters\//);
+  expect(await page.evaluate(() => (window as unknown as { __spa?: boolean }).__spa)).toBe(true);
   await page.getByRole('group', { name: 'Книга' }).getByRole('button', { name: 'Призрачная Симфония' }).click();
   await expect(page.getByRole('link', { name: /Шанталь/ }).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /Леонхард/ }).first()).toBeHidden();
+  await expect(page.locator('main a:visible', { hasText: 'Леонхард' })).toHaveCount(0);
 });
