@@ -7,9 +7,11 @@ import '@fontsource/pt-serif/400-italic.css';
 import '@fontsource/pt-serif/700.css';
 import '../styles/global.css';
 import '../styles/components.css';
+import '../styles/lightbox.css';
 import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { site } from '../data/site';
 import { ensureValidContent } from '../lib/data';
 import { url } from '../lib/paths';
@@ -48,6 +50,7 @@ await ensureValidContent();
       <slot />
     </main>
     <Footer />
+    <Lightbox />
     <script>
       import '../scripts/main';
     </script>
