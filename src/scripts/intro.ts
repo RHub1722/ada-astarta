@@ -1,10 +1,9 @@
-import { gsap } from 'gsap';
-import { SplitText } from 'gsap/SplitText';
 import { whenBackgroundReady } from '../background';
 import { motionAllowed } from '../lib/motion';
 import { INTRO_KEY, shouldPlayIntro } from './transition-rules';
 
-gsap.registerPlugin(SplitText);
+/** The longest intro animation: the glint starts at 0.9 s and runs 1.6 s (components.css). */
+const INTRO_MS = 2600;
 
 export function initIntro(): () => void {
   const root = document.documentElement;
@@ -25,22 +24,15 @@ export function initIntro(): () => void {
   } catch {
     // ignore
   }
+  // the animations themselves live in components.css and run while data-intro is 'playing'
   root.dataset.intro = 'playing';
-  const title = document.querySelector<HTMLElement>('[data-intro-title]');
-  const split = title ? SplitText.create(title, { type: 'chars' }) : null;
-  void whenBackgroundReady().then((bg) => bg.igniteSequence(1.6));
-
-  const tl = gsap.timeline({
-    onComplete: () => {
-      root.dataset.intro = 'played';
-      split?.revert();
-    },
-  });
-  if (title) tl.set(title, { opacity: 1 });
   root.classList.remove('intro-pending');
-  if (split) tl.from(split.chars, { opacity: 0.15, y: 18, duration: 0.6, stagger: 0.06, ease: 'power2.out' }, 0.3);
+  void whenBackgroundReady().then((bg) => bg.igniteSequence(1.6));
+  const done = window.setTimeout(() => {
+    root.dataset.intro = 'played';
+  }, INTRO_MS);
   return () => {
-    tl.kill();
-    split?.revert();
+    window.clearTimeout(done);
+    if (root.dataset.intro === 'playing') root.dataset.intro = 'played';
   };
 }
