@@ -69,8 +69,10 @@ body[data-page='home'] .page { padding-top: var(--header-h); }
 .lace-divider path { fill: none; stroke: currentColor; stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: 0.8; }
 .lace-glyph { position: absolute; color: var(--gold); font-size: 0.9rem; text-shadow: 0 0 10px var(--night); }
 
-.site-header { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 1rem; height: var(--header-h); padding: 0 clamp(1rem, 3vw, 2rem); border-bottom: 1px solid rgb(217 178 94 / 0.2); background: linear-gradient(180deg, rgb(7 11 29 / 0.92), rgb(7 11 29 / 0.6)); backdrop-filter: blur(8px); transition: transform 0.35s ease; }
+.site-header { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 1rem; height: var(--header-h); padding: 0 clamp(1rem, 3vw, 2rem); border-bottom: 1px solid rgb(217 178 94 / 0.2); transition: transform 0.35s ease; }
+.site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(7 11 29 / 0.92), rgb(7 11 29 / 0.6)); backdrop-filter: blur(8px); }
 .site-header[data-state='hidden'] { transform: translateY(-100%); }
+html.menu-open .site-header[data-state='hidden'] { transform: none; }
 .brand { color: var(--gold-light); font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.08em; text-decoration: none; white-space: nowrap; }
 .site-nav ul { display: flex; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
 .site-nav a { color: var(--ivory); font-family: var(--font-display); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; }

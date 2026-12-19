@@ -8,6 +8,9 @@ test('header lists every section; phones open it with the menu button', async ({
   if (isMobile) {
     await expect(nav).toBeHidden();
     await page.getByRole('button', { name: 'Меню', exact: true }).click();
+    await expect(nav).toBeVisible();
+    expect((await nav.boundingBox())!.height).toBeGreaterThan(300);
+    await expect(nav.getByRole('link', { name: 'Контакты' })).toBeInViewport();
   }
   await expect(nav).toBeVisible();
   for (const label of SECTIONS) await expect(nav.getByRole('link', { name: label })).toBeVisible();

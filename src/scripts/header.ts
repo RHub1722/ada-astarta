@@ -22,7 +22,8 @@ export function initHeader(): () => void {
 
   window.addEventListener('scroll', () => {
     const y = window.scrollY;
-    const next = nextHeaderState(lastY, y, state);
+    const menuOpen = document.documentElement.classList.contains('menu-open');
+    const next = menuOpen ? 'shown' : nextHeaderState(lastY, y, state);
     if (next !== state) {
       state = next;
       header.dataset.state = state;
