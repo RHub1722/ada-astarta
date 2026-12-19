@@ -1,0 +1,60 @@
+/* Frame system from the homepage mockup: cartouche buttons, crowned panels, framed pictures.
+   Frames are border-image 9-slices, so pointed ends and corners keep their shape at any size. */
+
+/* Cartouche button: btn-frame.svg is 120×80 with 44-unit caps; only the straight middle stretches. */
+.btn {
+  --btn-h: 3.3rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  height: var(--btn-h);
+  min-width: 11rem;
+  margin-block: 0.35rem;
+  padding: 0 0.5em;
+  border-style: solid;
+  border-width: 0 calc(var(--btn-h) * 44 / 80);
+  border-image: url('../assets/ornaments/btn-frame.svg') 0 44 fill / 0 calc(var(--btn-h) * 44 / 80) stretch;
+  background: none;
+  color: #f4ead0;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.55)) drop-shadow(0 0 5px rgb(217 178 94 / 0.2));
+  transition: filter 0.35s ease, color 0.35s ease;
+}
+/* gems sit on the top and bottom outer lines (y = 8 of 80), with light running along the gold */
+.btn::before,
+.btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: calc(var(--btn-h) * 1.25);
+  height: calc(var(--btn-h) * 30 / 80);
+  translate: -50% 0;
+  background: url('../assets/ornaments/btn-gem.svg') center / contain no-repeat;
+  opacity: 0.92;
+  pointer-events: none;
+  transition: scale 0.35s ease, opacity 0.35s ease;
+}
+.btn::before { top: calc(var(--btn-h) * -7 / 80); }
+.btn::after { bottom: calc(var(--btn-h) * -7 / 80); }
+.btn:hover {
+  color: #fffaf0;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.55)) drop-shadow(0 0 12px rgb(243 214 138 / 0.5));
+}
+.btn:hover::before,
+.btn:hover::after { scale: 1.25; opacity: 1; }
+.btn svg {
+  flex: none;
+  width: 1.45em;
+  height: 1.45em;
+  fill: #ecc979;
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 4px rgb(243 214 138 / 0.4));
+}

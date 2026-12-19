@@ -16,8 +16,6 @@ html[data-motion='off']::view-transition-group(*), html[data-motion='off']::view
   .character-card:hover .card-inner, .character-card:focus-within .card-inner { transform: rotateY(180deg); }
 }
 
-.btn::after { content: ''; position: absolute; right: 12%; bottom: -8px; left: 12%; height: 8px; background: var(--lace-edge) repeat-x center / 16px 8px; clip-path: inset(0 100% 0 0); transition: clip-path 0.5s ease; }
-.btn:hover::after, .btn:focus-visible::after { clip-path: inset(0 0 0 0); }
 
 .cursor { display: none; }
 html.star-cursor, html.star-cursor * { cursor: none; }
