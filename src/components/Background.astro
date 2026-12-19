@@ -1,0 +1,12 @@
+---
+import { url } from '../lib/paths';
+---
+
+<div class="bg" aria-hidden="true" data-bg transition:persist="site-background">
+  <div class="bg-stage" data-bg-stage>
+    <img class="bg-image" src={url('/bg/curtain.webp')} alt="" width="1672" height="941" decoding="async" fetchpriority="high" />
+    <canvas class="bg-gl" data-bg-gl hidden></canvas>
+    <canvas class="bg-fx" data-bg-fx></canvas>
+  </div>
+  <div class="bg-dim"></div>
+</div>

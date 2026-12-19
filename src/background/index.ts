@@ -1,0 +1,161 @@
+import { motionAllowed, onMotionChange, userDisabledMotion } from '../lib/motion';
+import { joinBase } from '../lib/paths';
+import { CurtainGL } from './curtain-gl';
+import { type StarData, StarLayer } from './star-layer';
+import { type FxOptions, fpsTooLow, fxOptions, pickTier, type Tier } from './tier';
+
+export interface BackgroundController {
+  readonly tier: Tier;
+  igniteSequence(totalSec?: number): void;
+}
+
+let controller: BackgroundController | null = null;
+let resolveReady: (c: BackgroundController) => void = () => {};
+const ready = new Promise<BackgroundController>((resolve) => {
+  resolveReady = resolve;
+});
+
+export const getBackground = (): BackgroundController | null => controller;
+export const whenBackgroundReady = (): Promise<BackgroundController> => ready;
+
+const NO_BURST = 'a, button, input, textarea, select, label, summary, dialog, .panel, [data-no-burst]';
+
+export function mountBackground(): void {
+  const root = document.querySelector<HTMLElement>('[data-bg]');
+  if (!root || root.dataset.mounted === 'true') return;
+  root.dataset.mounted = 'true';
+  const stage = root.querySelector<HTMLElement>('[data-bg-stage]')!;
+  const img = root.querySelector<HTMLImageElement>('.bg-image')!;
+  const glCanvas = root.querySelector<HTMLCanvasElement>('[data-bg-gl]')!;
+  const fxCanvas = root.querySelector<HTMLCanvasElement>('[data-bg-fx]')!;
+  const starsUrl = joinBase(import.meta.env.BASE_URL, 'bg/curtain-stars.json');
+
+  Promise.all([img.decode().catch(() => undefined), fetch(starsUrl).then((r) => r.json() as Promise<StarData>)])
+    .then(([, data]) => start(root, stage, img, glCanvas, fxCanvas, data))
+    .catch((error) => {
+      console.warn('Background disabled:', error);
+      root.dataset.tier = 'off';
+    });
+}
+
+function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glCanvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElement, data: StarData): void {
+  const stars = new StarLayer(fxCanvas, data);
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const t0 = performance.now();
+  let gl: CurtainGL | null = null;
+  let tier: Tier = 'off';
+  let opts: FxOptions = fxOptions('off', false);
+  let downgraded = false;
+  let mouse: { x: number; y: number } | null = null;
+  let dpr = 1;
+  let raf = 0;
+  let last = t0;
+  const probe: number[] = [];
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    stars.resize(w, h, dpr);
+    gl?.resize(Math.round(w * dpr), Math.round(h * dpr));
+  };
+
+  const frame = (now: number) => {
+    raf = 0;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    const t = (now - t0) / 1000;
+    gl?.render({ time: t, sway: opts.sway ? 1 : 0, light: opts.light && mouse ? 1 : 0, mouseX: (mouse?.x ?? 0) * dpr, mouseY: (mouse?.y ?? 0) * dpr });
+    const busy = stars.frame(dt, t, mouse, opts);
+    if (tier === 'full' && probe.length < 90) {
+      probe.push(dt * 1000);
+      if (probe.length === 90 && fpsTooLow(probe)) {
+        downgraded = true;
+        apply();
+      }
+    }
+    if (gl || busy) kick();
+  };
+
+  const kick = () => {
+    if (raf || document.hidden) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  };
+
+  const apply = () => {
+    let next = pickTier({ motion: motionAllowed(), deviceMemory: nav.deviceMemory, cores: navigator.hardwareConcurrency });
+    if (downgraded && next === 'full') next = 'low';
+    if (next === 'full' && !gl) {
+      gl = CurtainGL.create(glCanvas, img, data.bandTop);
+      if (!gl) next = 'low';
+    }
+    if (next !== 'full' && gl) {
+      gl.destroy();
+      gl = null;
+    }
+    tier = next;
+    opts = fxOptions(tier, userDisabledMotion());
+    root.dataset.tier = tier;
+    glCanvas.hidden = gl === null;
+    resize();
+    kick();
+  };
+
+  const updateShift = () => {
+    const inner = document.body.dataset.page !== 'home';
+    const shift = inner && motionAllowed() ? -Math.min(window.scrollY * 0.04, 40) : 0;
+    stage.style.setProperty('--bg-shift', `${shift}px`);
+  };
+
+  const local = (e: PointerEvent) => {
+    const r = stage.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    mouse = local(e);
+    kick();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => {
+    mouse = null;
+    kick();
+  });
+  window.addEventListener('pointerdown', (e) => {
+    const p = local(e);
+    if (e.pointerType === 'touch') {
+      mouse = p;
+      window.setTimeout(() => {
+        mouse = null;
+        kick();
+      }, 700);
+    }
+    if (opts.particleRate > 0 && !(e.target as Element | null)?.closest(NO_BURST)) stars.burstAt(p.x, p.y);
+    kick();
+  });
+  window.addEventListener('resize', () => {
+    resize();
+    kick();
+  });
+  window.addEventListener('scroll', updateShift, { passive: true });
+  document.addEventListener('visibilitychange', kick);
+  document.addEventListener('astro:page-load', () => {
+    updateShift();
+    kick();
+  });
+  onMotionChange(apply);
+
+  controller = {
+    get tier() {
+      return tier;
+    },
+    igniteSequence(totalSec = 1.6) {
+      stars.igniteSequence((performance.now() - t0) / 1000, totalSec);
+      kick();
+    },
+  };
+  apply();
+  updateShift();
+  resolveReady(controller);
+}

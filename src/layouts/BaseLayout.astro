@@ -10,7 +10,9 @@ import '../styles/components.css';
 import '../styles/lightbox.css';
 import '../styles/cosplay.css';
 import '../styles/search.css';
+import '../styles/background.css';
 import { ClientRouter } from 'astro:transitions';
+import Background from '../components/Background.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Lightbox from '../components/Lightbox.astro';
@@ -44,9 +46,18 @@ await ensureValidContent();
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta name="theme-color" content="#070b1d" />
+    <script is:inline>
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem('ada-motion'); } catch (e) {}
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.documentElement.dataset.motion = stored === 'off' || (stored !== 'on' && reduced) ? 'off' : 'on';
+      })();
+    </script>
     <ClientRouter />
   </head>
   <body data-page={page}>
+    <Background />
     <a class="skip-link" href="#main">К содержанию</a>
     <Header />
     <main id="main" class="page">
