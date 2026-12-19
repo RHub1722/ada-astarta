@@ -45,6 +45,9 @@ test('the home page shows news, books and the cosplay teaser', async ({ page }) 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Новости' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Призрачная Симфония/ })).toBeVisible();
+  const teaserHeading = page.getByRole('heading', { level: 2, name: 'Косплей', exact: true });
+  await teaserHeading.scrollIntoViewIfNeeded();
+  await expect(teaserHeading).toBeVisible();
   await expect(page.getByRole('link', { name: 'Смотреть фотосет' })).toBeVisible();
 });
 
