@@ -27,3 +27,16 @@ test('the search index is served as JSON', async ({ request }) => {
   const records = await res.json();
   expect(records.some((r: { title: string }) => r.title === 'Шанталь')).toBe(true);
 });
+
+test('a failed index load shows a message and the next open retries', async ({ page }) => {
+  await page.route('**/search-index.json', (r) => r.abort());
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Поиск', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Что ищем?' }).fill('Леонхард');
+  await expect(page.getByRole('status')).toContainText('Не удалось загрузить');
+  await page.getByRole('button', { name: 'Закрыть поиск' }).click();
+  await page.unroute('**/search-index.json');
+  await page.getByRole('button', { name: 'Поиск', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Что ищем?' }).fill('Леонхард');
+  await expect(page.getByRole('option', { name: /Леонхард/ }).first()).toBeVisible();
+});

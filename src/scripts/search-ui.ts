@@ -5,6 +5,7 @@ import { createSearcher, groupResults, normalize, type SearchRecord } from '../l
 const HINT = 'Начните вводить — например, «Леонхард» или «Yoma».';
 let searcher: ((q: string) => SearchRecord[]) | null = null;
 let loading: Promise<void> | null = null;
+let failed = false;
 let options: HTMLAnchorElement[] = [];
 let active = 0;
 
@@ -12,9 +13,17 @@ const dialog = () => document.querySelector<HTMLDialogElement>('[data-search-dia
 
 function load(): Promise<void> {
   loading ??= fetch(routes.searchIndex())
-    .then((r) => r.json() as Promise<SearchRecord[]>)
+    .then((r) => {
+      if (!r.ok) throw new Error(`search index: ${r.status}`);
+      return r.json() as Promise<SearchRecord[]>;
+    })
     .then((records) => {
       searcher = createSearcher(records);
+      failed = false;
+    })
+    .catch(() => {
+      loading = null;
+      failed = true;
     });
   return loading;
 }
@@ -40,7 +49,7 @@ function render(): void {
   input.setAttribute('aria-expanded', 'false');
 
   if (!searcher) {
-    status.textContent = 'Загружаю указатель…';
+    status.textContent = failed ? 'Не удалось загрузить указатель. Попробуйте ещё раз.' : 'Загружаю указатель…';
     return;
   }
   if (normalize(input.value).length < 2) {
@@ -95,6 +104,7 @@ export function openSearch(): void {
 
 // Global shortcuts: registered once for the whole session.
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || document.querySelector('dialog[open]')) return;
   const typing = !!(e.target as Element | null)?.closest('input, textarea, [contenteditable="true"]');
   if (e.code === 'KeyK' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
