@@ -1,0 +1,44 @@
+---
+import { cosplayerCredits, cosplayerHeading } from '../lib/content';
+import { getPeople, type Shoot } from '../lib/data';
+import { routes } from '../lib/paths';
+
+interface Props {
+  shoot: Shoot;
+}
+
+const { shoot } = Astro.props;
+const people = await getPeople();
+const named = shoot.data.cosplayers.map((ref) => {
+  const person = people.get(ref.id);
+  if (!person) throw new Error(`Unknown cosplayer ${ref.id}`);
+  return { id: person.id, name: person.data.name };
+});
+const credits = cosplayerCredits(named, shoot.data.anonymousCosplayers);
+const photographer = people.get(shoot.data.photographer.id);
+---
+
+<p class="credits">
+  <span>
+    {cosplayerHeading(credits.length)}:{" "}
+    {
+      credits.map((c, i) => (
+        <Fragment>
+          {i > 0 && (i === credits.length - 1 ? ' и ' : ', ')}
+          {c.personId ? <a href={routes.person(c.personId)}>{c.label}</a> : <span class="anon">{c.label}</span>}
+        </Fragment>
+      ))
+    }
+  </span>
+  {
+    photographer && (
+      <Fragment>
+        <br />
+        <span>
+          Фото:{" "}
+          <a href={routes.person(photographer.id)}>{photographer.data.name}</a>
+        </span>
+      </Fragment>
+    )
+  }
+</p>

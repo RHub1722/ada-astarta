@@ -1,0 +1,42 @@
+---
+import BookCard from '../../components/BookCard.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getBooks, getPlans } from '../../lib/data';
+import { routes } from '../../lib/paths';
+
+const [books, plans] = await Promise.all([getBooks(), getPlans()]);
+const groups = [
+  { key: 'series', label: 'Серии' },
+  { key: 'standalone', label: 'Однотомники' },
+  { key: 'story', label: 'Рассказы' },
+] as const;
+---
+
+<BaseLayout title="Книги" description="Книги Ады Астарты: циклы и однотомники, прогресс и планы.">
+  <PageHeader title="Книги" crumbs={[{ label: 'Главная', href: routes.home() }, { label: 'Книги' }]} />
+  <div class="book-grid">{books.map((book) => <BookCard book={book} />)}</div>
+  <section class="panel plans" id="plans" aria-labelledby="plans-title">
+    <h2 id="plans-title">Планы</h2>
+    {
+      groups.map(({ key, label }) => {
+        const items = plans.filter((p) => p.data.group === key);
+        return (
+          items.length > 0 && (
+            <div>
+              <h3>{label}</h3>
+              <ul>
+                {items.map((p) => (
+                  <li>
+                    {p.data.title}
+                    {p.data.note && <span class="muted"> ({p.data.note})</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        );
+      })
+    }
+  </section>
+</BaseLayout>

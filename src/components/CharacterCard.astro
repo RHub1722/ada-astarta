@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { characterMeta } from '../lib/content';
+import type { Artwork, Character } from '../lib/data';
+import { routes } from '../lib/paths';
+
+interface Props {
+  character: Character;
+  portrait?: Artwork;
+  bookTitle?: string;
+}
+
+const { character, portrait, bookTitle } = Astro.props;
+const meta = characterMeta(character.data);
+---
+
+<article class="character-card" data-reveal>
+  <a class="character-card-link" href={routes.character(character.id)}>
+    <div class="card-inner">
+      <div class="card-face card-front">
+        {
+          portrait ? (
+            <Image src={portrait.data.image} alt="" width={360} height={480} fit="cover" />
+          ) : (
+            <span class="monogram" aria-hidden="true">{character.data.name.charAt(0)}</span>
+          )
+        }
+        <h3 class="card-name">{character.data.name}</h3>
+      </div>
+      <div class="card-face card-back">
+        <p class="card-name" aria-hidden="true">{character.data.name}</p>
+        {meta && <p>{meta}</p>}
+        {bookTitle && <p class="muted">{bookTitle}</p>}
+        <span class="card-more">Досье →</span>
+      </div>
+    </div>
+  </a>
+</article>

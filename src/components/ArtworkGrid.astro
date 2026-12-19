@@ -1,0 +1,47 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { type Artwork, getPeople } from '../lib/data';
+import { routes } from '../lib/paths';
+
+interface Props {
+  artworks: Artwork[];
+  group: string;
+  filterable?: boolean;
+}
+
+const { artworks, group, filterable = false } = Astro.props;
+const people = await getPeople();
+const items = await Promise.all(
+  artworks.map(async (art) => {
+    const full = await getImage({ src: art.data.image, width: 1600, format: 'webp' });
+    return { art, full: full.src, artist: people.get(art.data.artist.id)?.data.name ?? art.data.artist.id };
+  }),
+);
+---
+
+<ul class="art-grid">
+  {
+    items.map(({ art, full, artist }) => (
+      <li
+        class="art-item"
+        data-reveal
+        data-filter-item={filterable ? '' : undefined}
+        data-filter-kind={art.data.kind}
+        data-filter-book={art.data.book.id}
+        data-filter-artist={art.data.artist.id}
+      >
+        <a href={full} data-lightbox={group} data-caption={`${art.data.title} — художник: ${artist}`}>
+          <Image src={art.data.image} alt={art.data.title} width={480} />
+        </a>
+        <p class="art-caption">
+          {art.data.title}
+          <br />
+          <span class="muted">
+            Художник:{" "}
+            <a href={routes.person(art.data.artist.id)}>{artist}</a>
+          </span>
+        </p>
+      </li>
+    ))
+  }
+</ul>

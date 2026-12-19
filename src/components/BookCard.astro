@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import { KIND_TEXT, progressText } from '../lib/content';
+import type { Book } from '../lib/data';
+import { routes } from '../lib/paths';
+
+interface Props {
+  book: Book;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { book, headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<article class="book-card" data-reveal>
+  <a class="book-card-link" href={routes.book(book.id)} data-transition="morph">
+    <div class="book-cover" data-tilt transition:name={`cover-${book.id}`}>
+      <Image src={book.data.cover} alt={book.data.coverAlt} width={420} />
+      <span class="book-glint" aria-hidden="true"></span>
+    </div>
+    <span class="kicker">{KIND_TEXT[book.data.kind]}</span>
+    <Heading class="book-title">{book.data.title}</Heading>
+  </a>
+  <ul class="progress">{book.data.progress.map((p) => <li>{progressText(p)}</li>)}</ul>
+</article>

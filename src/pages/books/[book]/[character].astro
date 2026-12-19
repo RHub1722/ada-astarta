@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import ArtworkGrid from '../../../components/ArtworkGrid.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ShootCard from '../../../components/ShootCard.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { characterBookId, characterMeta, characterSlug, neighbors, portraitFor } from '../../../lib/content';
+import { artworksOf, type Character, getArtworks, getBook, getCharacters, getShoots, shootsOf } from '../../../lib/data';
+import { routes } from '../../../lib/paths';
+
+export async function getStaticPaths() {
+  const characters = await getCharacters();
+  return characters.map((character) => {
+    const sameBook = characters.filter((c) => c.data.book.id === character.data.book.id);
+    const { prev, next } = neighbors(sameBook, character.id);
+    return {
+      params: { book: characterBookId(character.id), character: characterSlug(character.id) },
+      props: { character, prev, next },
+    };
+  });
+}
+
+interface Props {
+  character: Character;
+  prev?: Character;
+  next?: Character;
+}
+
+const { character, prev, next } = Astro.props;
+const [book, artworks, shoots] = await Promise.all([getBook(character.data.book.id), getArtworks(), getShoots()]);
+const portrait = portraitFor(character.id, artworks);
+const art = artworksOf(artworks, character.id);
+const characterShoots = shootsOf(shoots, character.id);
+const meta = characterMeta(character.data);
+---
+
+<BaseLayout title={`${character.data.name} — ${book.data.title}`} description={`Досье персонажа ${character.data.name} из книги «${book.data.title}».`}>
+  <Breadcrumbs
+    items={[
+      { label: 'Главная', href: routes.home() },
+      { label: 'Книги', href: routes.books() },
+      { label: book.data.title, href: routes.book(book.id) },
+      { label: character.data.name },
+    ]}
+  />
+  <article class="panel dossier">
+    <div class="dossier-portrait">
+      {
+        portrait ? (
+          <Image src={portrait.data.image} alt={portrait.data.title} width={520} loading="eager" />
+        ) : (
+          <span class="monogram monogram-large" aria-hidden="true">{character.data.name.charAt(0)}</span>
+        )
+      }
+    </div>
+    <div>
+      <span class="kicker">Досье персонажа</span>
+      <h1 data-reveal="lines">{character.data.name}</h1>
+      {meta && <p class="dossier-meta">{meta}</p>}
+      <p>
+        Книга:{" "}
+        <a href={routes.book(book.id)}>{book.data.title}</a>
+      </p>
+      {book.data.characterNote && <p class="muted">{book.data.characterNote}</p>}
+    </div>
+  </article>
+  {
+    art.length > 0 && (
+      <section class="panel" aria-labelledby="dossier-art-title">
+        <h2 id="dossier-art-title">Иллюстрации и мерч</h2>
+        <ArtworkGrid artworks={art} group={`character-${characterSlug(character.id)}`} />
+      </section>
+    )
+  }
+  {
+    characterShoots.length > 0 && (
+      <section class="panel" aria-labelledby="dossier-cosplay-title">
+        <h2 id="dossier-cosplay-title">Косплей</h2>
+        <div class="shoot-grid">{characterShoots.map((s) => <ShootCard shoot={s} />)}</div>
+      </section>
+    )
+  }
+  <nav class="dossier-nav" aria-label="Другие персонажи книги">
+    {prev ? <a href={routes.character(prev.id)} rel="prev">← {prev.data.name}</a> : <span></span>}
+    <a href={routes.book(book.id)}>Все персонажи книги</a>
+    {next ? <a href={routes.character(next.id)} rel="next">{next.data.name} →</a> : <span></span>}
+  </nav>
+</BaseLayout>

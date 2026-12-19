@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import ArtworkGrid from '../../../components/ArtworkGrid.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import CharacterCard from '../../../components/CharacterCard.astro';
+import PlatformLinks from '../../../components/PlatformLinks.astro';
+import ShootCard from '../../../components/ShootCard.astro';
+import { site } from '../../../data/site';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { KIND_TEXT, portraitFor, progressText } from '../../../lib/content';
+import { type Book, getArtworks, getBooks, getCharacters, getPeople, getShoots, shootsOfBook } from '../../../lib/data';
+import { routes } from '../../../lib/paths';
+
+export async function getStaticPaths() {
+  const books = await getBooks();
+  return books.map((book) => ({ params: { book: book.id }, props: { book } }));
+}
+
+interface Props {
+  book: Book;
+}
+
+const { book } = Astro.props;
+const { Content } = await render(book);
+const [characters, artworks, shoots, people] = await Promise.all([
+  getCharacters(book.id), getArtworks(), getShoots(), getPeople(),
+]);
+const illustrations = artworks.filter((a) => a.data.book.id === book.id && a.data.kind === 'illustration');
+const merch = artworks.filter((a) => a.data.book.id === book.id && a.data.kind === 'merch');
+const bookShoots = shootsOfBook(shoots, book.id);
+const coverArtist = people.get(book.data.coverArtist.id);
+const readLinks = book.data.readLinks.length > 0 ? book.data.readLinks : site.readPlatforms;
+---
+
+<BaseLayout title={book.data.title} description={book.body?.slice(0, 160)}>
+  <Breadcrumbs items={[{ label: 'Главная', href: routes.home() }, { label: 'Книги', href: routes.books() }, { label: book.data.title }]} />
+  <article class="panel book-hero">
+    <div class="book-cover book-cover-large" transition:name={`cover-${book.id}`}>
+      <Image src={book.data.cover} alt={book.data.coverAlt} width={560} loading="eager" />
+    </div>
+    <div>
+      <span class="kicker">{KIND_TEXT[book.data.kind]}</span>
+      <h1 data-reveal="lines">{book.data.title}</h1>
+      {
+        coverArtist && (
+          <p class="muted">
+            Художник обложки:{" "}
+            <a href={routes.person(coverArtist.id)}>{coverArtist.data.name}</a>
+          </p>
+        )
+      }
+      <div class="prose"><Content /></div>
+      <h2 class="h3">Прогресс</h2>
+      <ul class="progress">{book.data.progress.map((p) => <li>{progressText(p)}</li>)}</ul>
+    </div>
+  </article>
+  {
+    characters.length > 0 && (
+      <section class="panel" aria-labelledby="characters-title">
+        <h2 id="characters-title">Персонажи</h2>
+        {book.data.characterNote && <p class="muted">{book.data.characterNote}</p>}
+        <div class="character-grid">
+          {characters.map((c) => <CharacterCard character={c} portrait={portraitFor(c.id, artworks)} />)}
+        </div>
+      </section>
+    )
+  }
+  {
+    illustrations.length > 0 && (
+      <section class="panel" aria-labelledby="art-title">
+        <h2 id="art-title">Иллюстрации</h2>
+        <ArtworkGrid artworks={illustrations} group={`book-${book.id}`} />
+      </section>
+    )
+  }
+  {
+    bookShoots.length > 0 && (
+      <section class="panel" aria-labelledby="cosplay-title">
+        <h2 id="cosplay-title">Косплей</h2>
+        <div class="shoot-grid">{bookShoots.map((s) => <ShootCard shoot={s} />)}</div>
+      </section>
+    )
+  }
+  {
+    merch.length > 0 && (
+      <section class="panel" aria-labelledby="merch-title">
+        <h2 id="merch-title">Мерч</h2>
+        <ArtworkGrid artworks={merch} group={`merch-${book.id}`} />
+      </section>
+    )
+  }
+  <section class="panel" aria-labelledby="read-title">
+    <h2 id="read-title">Читать</h2>
+    <PlatformLinks items={readLinks} />
+  </section>
+</BaseLayout>

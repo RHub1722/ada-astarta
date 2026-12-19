@@ -1,0 +1,34 @@
+---
+import CharacterCard from '../components/CharacterCard.astro';
+import FilterChips from '../components/FilterChips.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { portraitFor } from '../lib/content';
+import { getArtworks, getBooks, getCharacters } from '../lib/data';
+import { routes } from '../lib/paths';
+
+const [books, characters, artworks] = await Promise.all([getBooks(), getCharacters(), getArtworks()]);
+const withCharacters = books.filter((b) => characters.some((c) => c.data.book.id === b.id));
+---
+
+<BaseLayout title="Персонажи" description="Персонажи книг Ады Астарты.">
+  <PageHeader title="Персонажи" lead="Герои всех книг — откройте карточку, чтобы прочитать досье." crumbs={[{ label: 'Главная', href: routes.home() }, { label: 'Персонажи' }]} />
+  <div data-filter-scope>
+    <FilterChips group="book" label="Книга" options={withCharacters.map((b) => ({ value: b.id, label: b.data.title }))} />
+    {
+      withCharacters.map((book) => (
+        <section class="panel" data-filter-item data-filter-book={book.id} aria-labelledby={`chars-${book.id}`}>
+          <h2 id={`chars-${book.id}`}>
+            <a href={routes.book(book.id)}>{book.data.title}</a>
+          </h2>
+          {book.data.characterNote && <p class="muted">{book.data.characterNote}</p>}
+          <div class="character-grid">
+            {characters
+              .filter((c) => c.data.book.id === book.id)
+              .map((c) => <CharacterCard character={c} portrait={portraitFor(c.id, artworks)} />)}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>

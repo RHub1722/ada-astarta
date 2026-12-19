@@ -1,0 +1,20 @@
+---
+interface Props {
+  group: string;
+  label: string;
+  options: { value: string; label: string }[];
+}
+
+const { group, label, options } = Astro.props;
+---
+
+<div class="chips" role="group" aria-label={label} data-filter-group={group}>
+  <button type="button" class="chip" data-filter-value="all" aria-pressed="true">Все</button>
+  {
+    options.map((o) => (
+      <button type="button" class="chip" data-filter-value={o.value} aria-pressed="false">
+        {o.label}
+      </button>
+    ))
+  }
+</div>

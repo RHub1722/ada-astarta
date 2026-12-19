@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import type { Shoot } from '../lib/data';
+import { routes } from '../lib/paths';
+import Credits from './Credits.astro';
+
+interface Props {
+  shoot: Shoot;
+}
+
+const { shoot } = Astro.props;
+const cover = shoot.data.photos[0];
+---
+
+<article class="shoot-card" data-reveal>
+  <a class="shoot-card-link" href={routes.shoot(shoot.id)}>
+    <Image src={cover.src} alt={cover.alt} width={520} />
+    <h3>{shoot.data.title}</h3>
+  </a>
+  <Credits shoot={shoot} />
+</article>
