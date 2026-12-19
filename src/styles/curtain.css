@@ -1,0 +1,5 @@
+.curtain { position: fixed; inset: 0; z-index: 90; display: flex; pointer-events: none; }
+.curtain-half { flex: 1 1 50%; background-color: var(--velvet); background-image: var(--curtain-image); background-size: cover; box-shadow: 0 0 50px rgb(0 0 0 / 0.65); }
+.curtain-left { border-right: 3px solid var(--gold); background-position: left center; transform: translateX(-101%); }
+.curtain-right { border-left: 3px solid var(--gold); background-position: right center; transform: translateX(101%); }
+html.intro-pending [data-intro-title], html.intro-pending [data-intro-fade] { opacity: 0; animation: reveal-fallback 0s 3s forwards; }
