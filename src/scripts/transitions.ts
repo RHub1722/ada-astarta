@@ -4,6 +4,9 @@ import { motionAllowed } from '../lib/motion';
 import { shouldUseCurtain } from './transition-rules';
 
 let closed = false;
+let tl: gsap.core.Timeline | null = null;
+let settle: (() => void) | null = null;
+let safety: ReturnType<typeof setTimeout> | undefined;
 
 function halves(): [Element, Element] | null {
   const root = document.querySelector('[data-curtain]');
@@ -12,34 +15,53 @@ function halves(): [Element, Element] | null {
   return left && right ? [left, right] : null;
 }
 
+function stopRunning(): void {
+  tl?.kill();
+  tl = null;
+  const done = settle;
+  settle = null;
+  done?.();
+}
+
 function closeCurtain(): Promise<void> {
   const h = halves();
   if (!h) return Promise.resolve();
+  stopRunning();
   closed = true;
+  clearTimeout(safety);
+  safety = setTimeout(() => {
+    if (closed) openCurtain();
+  }, 4000);
   document.documentElement.dataset.curtain = 'closing';
   return new Promise((resolve) => {
-    gsap
+    settle = resolve;
+    tl = gsap
       .timeline({
         onComplete: () => {
           document.documentElement.dataset.curtain = 'closed';
+          tl = null;
+          settle = null;
           resolve();
         },
       })
-      .to(h[0], { x: 0, xPercent: 0, duration: 0.45, ease: 'power3.in' }, 0)
-      .to(h[1], { x: 0, xPercent: 0, duration: 0.45, ease: 'power3.in' }, 0);
+      .to(h[0], { xPercent: 0, duration: 0.45, ease: 'power3.in' }, 0)
+      .to(h[1], { xPercent: 0, duration: 0.45, ease: 'power3.in' }, 0);
   });
 }
 
 function openCurtain(): void {
   if (!closed) return;
   closed = false;
+  clearTimeout(safety);
+  stopRunning();
   const h = halves();
   if (!h) return;
-  gsap
+  tl = gsap
     .timeline({
       delay: 0.05,
       onComplete: () => {
         document.documentElement.dataset.curtain = 'open';
+        tl = null;
       },
     })
     .to(h[0], { xPercent: -101, duration: 0.6, ease: 'power3.out' }, 0)
@@ -52,8 +74,14 @@ document.addEventListener('astro:before-preparation', (event) => {
   if (!shouldUseCurtain({ motion: motionAllowed(), morph, samePage: e.from.pathname === e.to.pathname })) return;
   const originalLoader = e.loader;
   e.loader = async function () {
-    await Promise.all([closeCurtain(), originalLoader()]);
+    try {
+      await Promise.all([closeCurtain(), originalLoader()]);
+    } catch (err) {
+      openCurtain();
+      throw err;
+    }
   };
 });
 
 document.addEventListener('astro:page-load', openCurtain);
+window.addEventListener('pageshow', openCurtain);

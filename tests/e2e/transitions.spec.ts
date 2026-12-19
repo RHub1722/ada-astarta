@@ -30,6 +30,7 @@ test('opening a book morphs the cover without the curtain', async ({ page, isMob
   await page.getByRole('link', { name: /Разорвать Оковы/ }).first().click();
   await expect(page).toHaveURL(/\/books\/razorvat-okovy\/$/);
   expect(await curtainLog(page)).not.toContain('closing');
+  expect((await page.locator('.curtain-left').boundingBox())!.x + (await page.locator('.curtain-left').boundingBox())!.width).toBeLessThanOrEqual(0);
 });
 
 test('the intro plays once per session on the home page', async ({ page }) => {
@@ -38,4 +39,53 @@ test('the intro plays once per session on the home page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ада Астарта');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-intro', 'skipped');
+});
+
+const menu = (page: import('@playwright/test').Page, name: string) =>
+  page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name });
+
+async function curtainCovers(page: import('@playwright/test').Page) {
+  const box = await page.locator('.curtain-left').boundingBox();
+  return box ? box.x + box.width > 0 : false;
+}
+
+test('back navigation leaves the curtain open', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop menu');
+  await page.goto('/about/');
+  await menu(page, 'Контакты').click();
+  await expect(page).toHaveURL(/\/contacts\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
+  expect(await curtainCovers(page)).toBe(false);
+});
+
+test('rapid double navigation ends on the last page with the curtain open', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop menu');
+  await page.goto('/about/');
+  await page.evaluate(() => {
+    const links = document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Основное меню"] a');
+    const find = (t: string) => [...links].find((a) => a.textContent?.trim() === t)!;
+    find('Контакты').click();
+    find('Новости').click();
+  });
+  await expect(page).toHaveURL(/\/news\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
+  await expect.poll(() => curtainCovers(page)).toBe(false);
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('no intro and no curtain', async ({ page, isMobile }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'skipped');
+    const h1 = page.getByRole('heading', { level: 1 });
+    await expect(h1).toBeVisible();
+    expect(await h1.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    test.skip(isMobile, 'desktop menu');
+    await recordCurtain(page);
+    await menu(page, 'Контакты').click();
+    await expect(page).toHaveURL(/\/contacts\/$/);
+    expect(await curtainLog(page)).not.toContain('closing');
+  });
 });
