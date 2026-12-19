@@ -8,18 +8,21 @@ import { motionAllowed, onMotionChange } from '../lib/motion';
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 let lenis: Lenis | null = null;
+const lenisTick = (time: number) => lenis?.raf(time * 1000);
 
+// Lenis rides the GSAP ticker only while it exists, so the ticker can sleep when nothing moves.
 function setLenis(on: boolean): void {
   if (on && !lenis) {
     lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
     lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(lenisTick);
   } else if (!on && lenis) {
+    gsap.ticker.remove(lenisTick);
     lenis.destroy();
     lenis = null;
   }
 }
 
-gsap.ticker.add((time) => lenis?.raf(time * 1000));
 gsap.ticker.lagSmoothing(0);
 
 let main: HTMLElement | null = null;

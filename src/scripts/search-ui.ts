@@ -1,6 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import { routes } from '../lib/paths';
-import { createSearcher, groupResults, normalize, type SearchRecord } from '../lib/search';
+import { groupResults, normalize, type SearchRecord } from '../lib/search';
 
 const HINT = 'Начните вводить — например, «Леонхард» или «Yoma».';
 let searcher: ((q: string) => SearchRecord[]) | null = null;
@@ -12,12 +12,15 @@ let active = 0;
 const dialog = () => document.querySelector<HTMLDialogElement>('[data-search-dialog]');
 
 function load(): Promise<void> {
-  loading ??= fetch(routes.searchIndex())
-    .then((r) => {
+  // the index and Fuse.js (a separate chunk) are fetched together on the first open
+  loading ??= Promise.all([
+    fetch(routes.searchIndex()).then((r) => {
       if (!r.ok) throw new Error(`search index: ${r.status}`);
       return r.json() as Promise<SearchRecord[]>;
-    })
-    .then((records) => {
+    }),
+    import('../lib/searcher'),
+  ])
+    .then(([records, { createSearcher }]) => {
       searcher = createSearcher(records);
       failed = false;
     })

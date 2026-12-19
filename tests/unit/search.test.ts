@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createSearcher, groupResults, makeRecord, normalize } from '../../src/lib/search';
+import { groupResults, makeRecord, normalize } from '../../src/lib/search';
+import { createSearcher } from '../../src/lib/searcher';
 
 const records = [
   makeRecord('book', 'Повелитель Смерти', 'Цикл', '/books/povelitel-smerti/'),

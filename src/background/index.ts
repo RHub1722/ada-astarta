@@ -20,6 +20,9 @@ export const whenBackgroundReady = (): Promise<BackgroundController> => ready;
 
 const NOOP: BackgroundController = { tier: 'off', igniteSequence() {} };
 
+/** The WebGL curtain is soft and full-screen: render it at CSS pixels; only the 2D star layer gets up to 2×. */
+const GL_DPR = 1;
+
 const NO_BURST = 'a, button, input, textarea, select, label, summary, dialog, .panel, [data-no-burst]';
 
 /** WebGL curtain state, exposed as `data-gl` on `[data-bg]`. */
@@ -75,7 +78,7 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     stars.resize(w, h, dpr);
-    gl?.resize(Math.round(w * dpr), Math.round(h * dpr));
+    gl?.resize(Math.round(w * GL_DPR), Math.round(h * GL_DPR));
   };
 
   const frame = (now: number) => {
@@ -83,7 +86,7 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     const t = (now - t0) / 1000;
-    if (gl && tier === 'full') gl.render({ time: t, sway: opts.sway ? 1 : 0, light: opts.light && mouse ? 1 : 0, mouseX: (mouse?.x ?? 0) * dpr, mouseY: (mouse?.y ?? 0) * dpr });
+    if (gl && tier === 'full') gl.render({ time: t, sway: opts.sway ? 1 : 0, light: opts.light && mouse ? 1 : 0, mouseX: (mouse?.x ?? 0) * GL_DPR, mouseY: (mouse?.y ?? 0) * GL_DPR });
     const busy = stars.frame(dt, t, mouse, opts);
     if (tier === 'full' && probe.length < 90) {
       probe.push(dt * 1000);
