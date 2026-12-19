@@ -37,7 +37,7 @@ const readLinks = book.data.readLinks.length > 0 ? book.data.readLinks : site.re
   <Breadcrumbs items={[{ label: 'Главная', href: routes.home() }, { label: 'Книги', href: routes.books() }, { label: book.data.title }]} />
   <article class="panel book-hero">
     <div class="book-cover book-cover-large" transition:name={`cover-${book.id}`}>
-      <Image src={book.data.cover} alt={book.data.coverAlt} width={560} loading="eager" />
+      <Image src={book.data.cover} alt={book.data.coverAlt} width={560} loading="eager" fetchpriority="high" />
     </div>
     <div>
       <span class="kicker">{KIND_TEXT[book.data.kind]}</span>
