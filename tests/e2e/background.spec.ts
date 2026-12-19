@@ -13,6 +13,53 @@ test('the background is animated and survives page navigation', async ({ page, i
   await expect(page.locator('[data-bg]')).toHaveAttribute('data-probe', 'kept');
 });
 
+test('the background keeps the large-viewport height, so a phone toolbar sliding in or out does not rescale it', async ({ page }) => {
+  // Playwright has no browser toolbar to slide, so check the rule that matters: a fixed layer with
+  // `inset: 0` follows the visible viewport, which on phones grows and shrinks with the toolbar while
+  // scrolling and makes the cover-fitted curtain zoom; 100lvh stays put.
+  await page.goto('/');
+  const rule = await page.evaluate(() => {
+    const rules = [...document.styleSheets].flatMap((s) => {
+      try {
+        return [...s.cssRules];
+      } catch {
+        return [];
+      }
+    });
+    const bg = rules.find((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText === '.bg');
+    return bg ? { height: bg.style.height, bottom: bg.style.bottom } : null;
+  });
+  expect(rule).toEqual({ height: '100lvh', bottom: 'auto' });
+});
+
+test('a resize that leaves the background its size does not reallocate its canvases', async ({ page }) => {
+  await page.addInitScript(() => {
+    const desc = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width')!;
+    Object.defineProperty(HTMLCanvasElement.prototype, 'width', {
+      ...desc,
+      set(this: HTMLCanvasElement, v: number) {
+        const w = window as unknown as { __bgSizes?: number };
+        if (this.matches('[data-bg-fx], [data-bg-gl]')) w.__bgSizes = (w.__bgSizes ?? 0) + 1;
+        desc.set!.call(this, v);
+      },
+    });
+  });
+  await page.goto('/');
+  const bg = page.locator('[data-bg]');
+  await expect(bg).toHaveAttribute('data-tier', /full|low/);
+  // the WebGL attempt runs once the page is idle and sizes the canvases itself: wait for it
+  await expect(bg).not.toHaveAttribute('data-gl', 'pending', { timeout: 10_000 });
+  const sizes = () => page.evaluate(() => (window as unknown as { __bgSizes?: number }).__bgSizes ?? 0);
+  const before = await sizes();
+  expect(before).toBeGreaterThan(0);
+  // what a phone does when its toolbar slides away: a resize event, same layer size
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('resize'));
+    return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+  expect(await sizes()).toBe(before);
+});
+
 test('the animation toggle switches effects off and remembers it', async ({ page }) => {
   await page.goto('/');
   const toggle = page.getByRole('button', { name: 'Анимации' });

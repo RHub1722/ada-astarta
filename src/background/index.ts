@@ -73,10 +73,13 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
   let last = t0;
   const probe: number[] = [];
 
+  let sized = '';
+  const sizeKey = () => `${stage.clientWidth}x${stage.clientHeight}@${Math.min(window.devicePixelRatio || 1, 2)}`;
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = stage.clientWidth;
     const h = stage.clientHeight;
+    sized = sizeKey();
     stars.resize(w, h, dpr);
     gl?.resize(Math.round(w * GL_DPR), Math.round(h * GL_DPR));
   };
@@ -171,6 +174,9 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
     kick();
   });
   window.addEventListener('resize', () => {
+    // Phones fire resize whenever the toolbar slides while scrolling; the layer keeps its size then
+    // (background.css), and reallocating two screen-sized canvases mid-scroll would only stutter.
+    if (sizeKey() === sized) return;
     resize();
     kick();
   });

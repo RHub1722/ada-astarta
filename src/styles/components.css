@@ -7,14 +7,15 @@
 
 /* First screen: as in the mockup, all of it ends above the curtain's bright band. The band starts at
    bandTop = 0.7503 of curtain.webp's height (public/bg/curtain-stars.json); the picture covers the stage,
-   which is the viewport plus 40px above and below (background.css), like object-fit: cover (layout.ts).
-   So on screen the band starts at 0.7503 × (100svh + 80px) − 40px while the picture's height fills the
-   stage, and at 50svh + 0.2503 × 941/1672 × 100vw once its width does (wide, short screens): --band.
+   which is the large viewport (100lvh: a phone's toolbar slid away) plus 40px above and below
+   (background.css), like object-fit: cover (layout.ts). So on screen the band starts at
+   0.7503 × (100lvh + 80px) − 40px while the picture's height fills the stage, and at
+   50lvh + 0.2503 × 941/1672 × 100vw once its width does (wide, short screens): --band.
    The hero's content box ends --band-gap above that line, and the name narrows on short screens so the
    rest of the stack (--hero-rest: kicker line, three gaps, the tagline's margins and two lines, one row of
    buttons with their margins) still fits in it. Tall screens keep the name at min(80vw, 1060px). */
 .hero {
-  --band: max(75.03svh + 20px, 50svh + 14.09vw);
+  --band: max(75.03lvh + 20px, 50lvh + 14.09vw);
   --band-gap: 0.5rem;
   --hero-gap: 1.1rem;
   --hero-btn-h: 4.8rem;

@@ -1,4 +1,7 @@
-.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--night); pointer-events: none; }
+/* As tall as the screen with the phone's toolbar slid away (100lvh), not `inset: 0`: a fixed layer with
+   bottom: 0 follows the visible viewport, which grows and shrinks while scrolling as the toolbar slides,
+   and the cover-fitted curtain then zooms in and out with it. */
+.bg { position: fixed; inset: 0 0 auto; z-index: -1; height: 100vh; height: 100lvh; overflow: hidden; background: var(--night); pointer-events: none; }
 .bg-stage { position: absolute; top: -40px; right: 0; bottom: -40px; left: 0; transform: translate3d(0, var(--bg-shift, 0px), 0); }
 .bg-image, .bg-gl, .bg-fx { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bg-image { object-fit: cover; }
