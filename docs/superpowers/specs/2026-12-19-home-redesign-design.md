@@ -29,16 +29,16 @@ Header, footer, the WebGL curtain, search dialog, lightbox, filter chips, icon b
 - `design/mockups/home.png` — the mockup, committed as the source of the cut-outs.
 - `design/tools/cut-ornaments.py` — re-creates the cut-outs from the mockup; run it again when a higher-resolution mockup arrives. It estimates the velvet behind each column from clean rows above and below the block (the folds are vertical), then removes it by colour-to-alpha, keeping only pixels brighter than the velvet.
   - `src/assets/ornaments/title.png` — the name with roses, stars and pendants, mockup box x 270–1490, y 100–492 → 1220×392 RGBA.
-  - `src/assets/ornaments/crown.png` — the star filigree under the name, trimmed to the star and scrolls with a short stem whose ends fade out over 12 px → 381×121 RGBA; its straight line sits at y = 44.
+  - `src/assets/ornaments/crown.webp` — the star filigree under the name, trimmed to the star and scrolls with a short stem whose ends fade out over 12 px → 381×121 with alpha; its straight line sits at y = 44.
 - `src/assets/ornaments/*.svg` — `btn-frame.svg`, `btn-gem.svg`, `panel-fill.svg`, `panel-lines.svg`, `card-frame.svg`, as in the prototypes. Styles reference them with relative `url()`, so Vite fingerprints them and the GitHub Pages base path keeps working.
 
 ## First screen (`src/pages/index.astro`, `.hero`)
 
 Order and text as now: kicker «Хроники тьмы и шёлка», the name, the tagline, two buttons «Книги» and «Telegram-канал».
 
-- **Kicker:** framed by two gold lines. Each line fades in from the outside and ends in a 9 px diamond next to the text, length `clamp(2.5rem, 9vw, 7.5rem)`.
+- **Kicker:** framed by two gold lines. Each line fades in from the outside and ends in an 8 px diamond next to the text, length `clamp(2.5rem, 9vw, 7.5rem)`.
 - **Name:**
-  - `<h1>` holds an Astro `<Image>` of `title.png` with `alt="Ада Астарта"`, widths 640 and 1220, WebP, `loading="eager"`, `fetchpriority="high"`.
+  - `<h1>` holds a visually hidden «Ада Астарта» and an Astro `<Image>` of `title.png` with `alt=""`, so the heading text stays real and screen readers do not read the name twice. Widths 640 and 1220, WebP, `loading="eager"`, `fetchpriority="high"`.
   - Rendered width is `min(80vw, 1060px)`.
   - Two decorative layers sit inside the `<h1>` with `aria-hidden`. Both are masked by the same image, so light only lands on the gold:
     - *glow* — a radial gradient at `--mx/--my`;
@@ -46,7 +46,7 @@ Order and text as now: kicker «Хроники тьмы и шёлка», the nam
 - **Buttons:**
   - Cartouche buttons with inline SVG icons: an open book, and the Telegram paper plane.
   - On the hero `--btn-h: 4.8rem`, `min-width: min(23rem, 100%)`, font 1.2rem.
-  - At 480 px wide and below, `--btn-h: 4rem` and font 1rem. Neither button may cause horizontal scrolling at 375 px.
+  - At 480 px wide and below, `--btn-h: 3.8rem`, font 0.9rem and letter-spacing 0.12em. Neither button may cause horizontal scrolling at 375 px.
 - **Layout:** stays a centered grid filling the first screen, with bottom padding that keeps the buttons above the curtain's bright band.
 
 ### Motion
@@ -114,7 +114,7 @@ Links still open in a new tab with `rel="noopener"`.
 
 - Home page, Lighthouse mobile: LCP stays under 2.5 s (today 1.1 s). The 640 px title should weigh about 40 KB.
 - The book page must not get worse: its cover is still the LCP.
-- The name stays a real `<h1>` with the alt text «Ада Астарта»; every decorative layer is `aria-hidden`.
+- The name stays a real `<h1>` whose text is «Ада Астарта» (visually hidden; the picture has an empty `alt`); every decorative layer is `aria-hidden`.
 - Text contrast on the new fills is at least as good as today.
 - Known limit: the name is cut from a 1754 px mockup and looks slightly soft on Retina screens. To fix it, put a larger mockup in `design/mockups/` and run the script again.
 
@@ -123,7 +123,7 @@ Links still open in a new tab with `rel="noopener"`.
 ### New e2e checks
 
 - **Hero:**
-  - the title is an image with the accessible name «Ада Астарта»;
+  - the level-1 heading is named «Ада Астарта» and holds the title picture;
   - the intro still ends in `played`;
   - on desktop, moving the mouse over the name updates the glow position;
   - with reduced motion, the glint and glow layers are not displayed.
