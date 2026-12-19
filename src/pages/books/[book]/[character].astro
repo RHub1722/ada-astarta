@@ -4,7 +4,7 @@ import ArtworkGrid from '../../../components/ArtworkGrid.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ShootCard from '../../../components/ShootCard.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { characterBookId, characterMeta, characterSlug, neighbors, portraitFor } from '../../../lib/content';
+import { characterBookId, characterMeta, characterSlug, neighbors, paragraphs, portraitFor } from '../../../lib/content';
 import { artworksOf, type Character, getArtworks, getBook, getCharacters, getShoots, shootsOf } from '../../../lib/data';
 import { routes } from '../../../lib/paths';
 
@@ -31,7 +31,8 @@ const [book, artworks, shoots] = await Promise.all([getBook(character.data.book.
 const portrait = portraitFor(character.id, artworks);
 const art = artworksOf(artworks, character.id);
 const characterShoots = shootsOf(shoots, character.id);
-const meta = characterMeta(character.data);
+const meta = characterMeta(character.data, true);
+const bio = paragraphs(character.data.bio);
 ---
 
 <BaseLayout title={`${character.data.name} — ${book.data.title}`} description={`Досье персонажа ${character.data.name} из книги «${book.data.title}».`}>
@@ -62,6 +63,14 @@ const meta = characterMeta(character.data);
         <a href={routes.book(book.id)}>{book.data.title}</a>
       </p>
       {book.data.characterNote && <p class="muted">{book.data.characterNote}</p>}
+      {
+        bio.length > 0 && (
+          <div class="dossier-bio">
+            <h2 class="h3">Биография</h2>
+            {bio.map((p) => <p>{p}</p>)}
+          </div>
+        )
+      }
     </div>
   </article>
   {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ANON_LABEL, characterBookId, characterMeta, characterSlug, cosplayerCredits, cosplayerHeading,
-  joinRu, neighbors, portraitFor, progressText, sortCharacters,
+  joinRu, neighbors, paragraphs, portraitFor, progressText, sortCharacters,
 } from '../../src/lib/content';
 
 describe('progressText', () => {
@@ -22,6 +22,16 @@ describe('character ids', () => {
     expect(characterMeta({ age: '21 год', role: 'Повелитель Смерти' })).toBe('21 год · Повелитель Смерти');
     expect(characterMeta({ role: 'раб' })).toBe('раб');
     expect(characterMeta({})).toBe('');
+  });
+  it('adds the race only for the dossier', () => {
+    const d = { age: '21 год', race: 'человек', role: 'Повелитель Смерти' };
+    expect(characterMeta(d)).toBe('21 год · Повелитель Смерти');
+    expect(characterMeta(d, true)).toBe('21 год · человек · Повелитель Смерти');
+    expect(characterMeta({ race: 'вампир' }, true)).toBe('вампир');
+  });
+  it('splits a multi-line text into paragraphs', () => {
+    expect(paragraphs('Первый абзац.\n\nВторой\nабзац.\n')).toEqual(['Первый абзац.', 'Второй\nабзац.']);
+    expect(paragraphs(undefined)).toEqual([]);
   });
 });
 

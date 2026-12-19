@@ -23,8 +23,14 @@ export function characterBookId(id: string): string {
   return id.split('/')[0];
 }
 
-export function characterMeta(d: { age?: string; role?: string }): string {
-  return [d.age, d.role].filter(Boolean).join(' · ');
+/** "age · role" for cards and search; the dossier passes `withRace` for "age · race · role". */
+export function characterMeta(d: { age?: string; race?: string; role?: string }, withRace = false): string {
+  return [d.age, withRace ? d.race : undefined, d.role].filter(Boolean).join(' · ');
+}
+
+/** Paragraphs of a multi-line text field (blank lines separate paragraphs). */
+export function paragraphs(text: string | undefined): string[] {
+  return (text ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 }
 
 export function byOrder<T extends { data: { order: number } }>(a: T, b: T): number {

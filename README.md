@@ -19,14 +19,14 @@
 
 Все тексты лежат в `src/content/`, картинки — в `src/assets/`. Путь к картинке пишется относительно файла записи. Проще всего скопировать существующую запись и поменять значения. После правки достаточно собрать сайт: страницы, ссылки, фильтры и поиск обновятся сами. Поля описаны в `src/content.config.ts`; обязательные перечислены ниже.
 
-- **Книга** — новый файл `.md` в `src/content/books/`. Поля: `title`, `kind` (`cycle` или `standalone`), `order`, `cover`, `coverAlt`, `coverArtist`, `progress`.
-- **Персонаж** — запись в `src/content/characters.yaml`. Поля: `id` вида `<книга>/<латиница>` (например `povelitel-smerti/leonhard`), `name`, `book`, `order`. Страница появится по адресу `/books/povelitel-smerti/leonhard/`.
+- **Книга** — новый файл `.md` в `src/content/books/`. Поля: `title`, `kind` (`cycle` или `standalone`), `order`, `cover`, `coverAlt`, `coverArtist`, `progress`. Необязательные: `readLinks` — свои ссылки блока «Читать» для этой книги, список `[{ label, href }]` (без него показываются общие площадки); `characterNote` — примечание над персонажами книги.
+- **Персонаж** — запись в `src/content/characters.yaml`. Поля: `id` вида `<книга>/<латиница>` (например `povelitel-smerti/leonhard`), `name`, `book`, `order`. Страница появится по адресу `/books/povelitel-smerti/leonhard/`. Необязательные: `age`, `role`, `race` (раса — в досье в строке с возрастом и ролью), `bio` (биография — блок «Биография» в досье; абзацы разделяются пустой строкой).
 - **Иллюстрация или мерч** — запись в `src/content/artworks.yaml`. Поля: `id`, `title`, `kind` (`illustration` или `merch`), `order`, `image`, `artist`, `book`; список `characters` необязателен.
-- **Фотосет** — запись в `src/content/cosplay.yaml`. Поля: `id`, `title`, `order`, `characters` (минимум один), `photographer`, `photos` (минимум одно: `src` и `alt`); `cosplayers` и `anonymousCosplayers` по умолчанию пусты. Если участник скрыл имя, не добавляйте его в `cosplayers`, а увеличьте `anonymousCosplayers`.
-- **Человек** (художник, косплеер, фотограф) — запись в `src/content/people.yaml`. Поля: `id`, `name`, `roles`; ссылки задаются в `links`.
-- **Новость** — новый файл `.md` в `src/content/news/`. Поля: `title`, `order`. Меньший `order` показывается выше.
+- **Фотосет** — запись в `src/content/cosplay.yaml`. Поля: `id`, `title`, `order`, `characters` (минимум один), `photographer`, `photos` (минимум одно: `src` и `alt`); `cosplayers` и `anonymousCosplayers` по умолчанию пусты. Если участник скрыл имя, не добавляйте его в `cosplayers`, а увеличьте `anonymousCosplayers`. Необязательное `description` — описание фотосета.
+- **Человек** (художник, косплеер, фотограф) — запись в `src/content/people.yaml`. Поля: `id`, `name`, `roles`; необязательные ссылки — `links`, список `[{ label, href }]`.
+- **Новость** — новый файл `.md` в `src/content/news/`. Поля: `title`, `order`. Меньший `order` показывается выше. Необязательные: `image` (картинка), `imageAlt` (её описание), `imageArtist` (художник — `id` из `people.yaml`).
 - **Рассказ** — запись в `src/content/stories.yaml`. Поля: `id`, `title`, `order`, `cover`, `coverAlt`.
-- **План** (серия, однотомник, задуманный рассказ) — запись в `src/content/plans.yaml`. Поля: `id`, `title`, `group` (`series`, `standalone` или `story`), `order`.
+- **План** (серия, однотомник, задуманный рассказ) — запись в `src/content/plans.yaml`. Поля: `id`, `title`, `group` (`series`, `standalone` или `story`), `order`; необязательное `note`. Задуманные рассказы (`story`) показываются и в списке «Задуманные» на `/stories/`, поиск ведёт туда.
 
 Если ссылка указывает на несуществующую запись, сборка остановится и покажет, где ошибка.
 

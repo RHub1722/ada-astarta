@@ -27,7 +27,7 @@ const planned = plans.filter((p) => p.data.group === 'story');
   </section>
   {
     planned.length > 0 && (
-      <section class="panel" aria-labelledby="planned-title">
+      <section class="panel" id="planned" aria-labelledby="planned-title">
         <h2 id="planned-title">Задуманные</h2>
         <ul>{planned.map((p) => <li>{p.data.title}</li>)}</ul>
       </section>

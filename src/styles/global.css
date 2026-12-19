@@ -49,6 +49,7 @@ p { margin: 0 0 1em; }
 .skip-link { position: absolute; left: 1rem; top: -3rem; z-index: 100; padding: 0.4rem 0.8rem; border-radius: 6px; background: var(--gold); color: var(--night); }
 .skip-link:focus { top: 1rem; }
 
+[id] { scroll-margin-top: calc(var(--header-h) + 1rem); }
 .page { width: var(--container); margin: 0 auto; padding: calc(var(--header-h) + 2rem) 0 4rem; }
 body[data-page='home'] .page { padding-top: var(--header-h); }
 

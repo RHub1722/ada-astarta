@@ -39,6 +39,8 @@ const characters = defineCollection({
     order: z.number().int(),
     age: z.string().optional(),
     role: z.string().optional(),
+    race: z.string().optional(),
+    bio: z.string().optional(),
   }),
 });
 

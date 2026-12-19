@@ -28,6 +28,21 @@ test('the search index is served as JSON', async ({ request }) => {
   expect(records.some((r: { title: string }) => r.title === 'Шанталь')).toBe(true);
 });
 
+test('a planned story leads to the «Задуманные» list on the stories page', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'same link on phones');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Поиск', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Что ищем?' }).fill('Кислотный дождь');
+  const option = page.getByRole('option', { name: /Кислотный дождь/ }).first();
+  await expect(option).toHaveAttribute('href', /\/stories\/#planned$/);
+  await option.click();
+  await expect(page).toHaveURL(/\/stories\/#planned$/);
+  const heading = page.getByRole('heading', { name: 'Задуманные' });
+  await expect(heading).toBeInViewport();
+  // the anchor clears the fixed header
+  await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThanOrEqual(64);
+});
+
 test('a failed index load shows a message and the next open retries', async ({ page }) => {
   await page.route('**/search-index.json', (r) => r.abort());
   await page.goto('/');

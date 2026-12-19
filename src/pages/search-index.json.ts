@@ -19,7 +19,9 @@ export const GET = (async () => {
     ),
     ...stories.map((s) => makeRecord('story', s.data.title, 'Рассказ', `${routes.stories()}#${s.id}`)),
     ...plans.map((p) =>
-      makeRecord(p.data.group === 'story' ? 'story' : 'book', p.data.title, 'В планах', `${routes.books()}#plans`),
+      p.data.group === 'story'
+        ? makeRecord('story', p.data.title, 'В планах', `${routes.stories()}#planned`)
+        : makeRecord('book', p.data.title, 'В планах', `${routes.books()}#plans`),
     ),
     ...shoots.map((s) => {
       const cosplayers = joinRu(s.data.cosplayers.map((c) => personName.get(c.id) ?? c.id));
