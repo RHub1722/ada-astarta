@@ -1,0 +1,28 @@
+html[data-motion='on'] [data-reveal] { opacity: 0; }
+html[data-motion='on']:not(.reveal-armed) [data-reveal] { animation: reveal-fallback 0s 2.5s forwards; }
+@keyframes reveal-fallback { to { opacity: 1; } }
+html[data-motion='on'].reveal-armed .lace-divider path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='off'] *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
+
+[data-tilt] { transform: perspective(900px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)); transition: transform 0.25s ease; transform-style: preserve-3d; }
+.book-glint { position: absolute; inset: 0; background: radial-gradient(circle at calc(var(--gx, 50) * 1%) calc(var(--gy, 50) * 1%), rgb(255 240 200 / 0.35), transparent 45%); mix-blend-mode: screen; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.book-cover:hover .book-glint { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .character-card .card-inner { display: grid; gap: 0; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .character-card .card-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .character-card .card-back { display: grid; align-content: center; transform: rotateY(180deg); }
+  .character-card:hover .card-inner, .character-card:focus-within .card-inner { transform: rotateY(180deg); }
+}
+
+.btn::after { content: ''; position: absolute; right: 12%; bottom: -8px; left: 12%; height: 8px; background: var(--lace-edge) repeat-x center / 16px 8px; clip-path: inset(0 100% 0 0); transition: clip-path 0.5s ease; }
+.btn:hover::after, .btn:focus-visible::after { clip-path: inset(0 0 0 0); }
+
+.cursor { display: none; }
+html.star-cursor, html.star-cursor * { cursor: none; }
+html.star-cursor input, html.star-cursor textarea { cursor: text; }
+html.star-cursor .cursor { position: fixed; inset: 0; z-index: 200; display: block; pointer-events: none; }
+.cursor canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cursor-star { position: absolute; top: 0; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c.7 6 3.3 9 11 11-7.7 2-10.3 5-11 11-.7-6-3.3-9-11-11 7.7-2 10.3-5 11-11Z' fill='%23f3d68a'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 6px rgb(243 214 138 / 0.8)); transition: scale 0.2s ease, opacity 0.2s ease; }
+.cursor.is-hover .cursor-star { scale: 1.6; }
+.cursor.is-text .cursor-star, .cursor.is-away .cursor-star { opacity: 0; }

@@ -11,6 +11,7 @@ import '../styles/lightbox.css';
 import '../styles/cosplay.css';
 import '../styles/search.css';
 import '../styles/background.css';
+import '../styles/motion.css';
 import { ClientRouter } from 'astro:transitions';
 import Background from '../components/Background.astro';
 import Footer from '../components/Footer.astro';
@@ -58,6 +59,10 @@ await ensureValidContent();
   </head>
   <body data-page={page}>
     <Background />
+    <div class="cursor" aria-hidden="true" data-cursor transition:persist="cursor">
+      <canvas></canvas>
+      <span class="cursor-star"></span>
+    </div>
     <a class="skip-link" href="#main">К содержанию</a>
     <Header />
     <main id="main" class="page">
