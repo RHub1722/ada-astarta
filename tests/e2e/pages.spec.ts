@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectFullyShown } from './utils';
 
 const PAGES: [string, string][] = [
   ['/', 'Ада Астарта'],
@@ -28,7 +29,7 @@ test('an unknown address shows the 404 page', async ({ page }) => {
 test('the gallery filters by artist', async ({ page }) => {
   await page.goto('/gallery/');
   await page.getByRole('group', { name: 'Художник' }).getByRole('button', { name: 'Lexiconic' }).click();
-  await expect(page.getByRole('img', { name: 'Леонхард ч/б' })).toBeVisible();
+  await expectFullyShown(page.getByRole('img', { name: 'Леонхард ч/б' }));
   await expect(page.getByRole('img', { name: 'Меридиас' })).toBeHidden();
 });
 
@@ -53,6 +54,6 @@ test('the book filter works after a client-side navigation to the characters pag
   await page.waitForURL(/\/characters\//);
   expect(await page.evaluate(() => (window as unknown as { __spa?: boolean }).__spa)).toBe(true);
   await page.getByRole('group', { name: 'Книга' }).getByRole('button', { name: 'Призрачная Симфония' }).click();
-  await expect(page.getByRole('link', { name: /Шанталь/ }).first()).toBeVisible();
+  await expectFullyShown(page.getByRole('link', { name: /Шанталь/ }).first());
   await expect(page.locator('main a:visible', { hasText: 'Леонхард' })).toHaveCount(0);
 });

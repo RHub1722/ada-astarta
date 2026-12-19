@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectFullyShown } from './utils';
 
 test('books → book → dossier → back to the book', async ({ page }) => {
   await page.goto('/books/');
@@ -33,8 +34,8 @@ test('the characters page filters by book', async ({ page }) => {
   await page.goto('/characters/');
   const chips = page.getByRole('group', { name: 'Книга' });
   await chips.getByRole('button', { name: 'Призрачная Симфония' }).click();
-  await expect(page.getByRole('link', { name: /Шанталь/ })).toBeVisible();
+  await expectFullyShown(page.getByRole('link', { name: /Шанталь/ }));
   await expect(page.getByRole('link', { name: /Леонхард/ })).toBeHidden();
   await chips.getByRole('button', { name: 'Все' }).click();
-  await expect(page.getByRole('link', { name: /Леонхард/ })).toBeVisible();
+  await expectFullyShown(page.getByRole('link', { name: /Леонхард/ }));
 });

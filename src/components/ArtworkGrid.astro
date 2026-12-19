@@ -24,23 +24,26 @@ const items = await Promise.all(
     items.map(({ art, full, artist }) => (
       <li
         class="art-item"
-        data-reveal
         data-filter-item={filterable ? '' : undefined}
         data-filter-kind={art.data.kind}
         data-filter-book={art.data.book.id}
         data-filter-artist={art.data.artist.id}
       >
-        <a href={full} data-lightbox={group} data-caption={`${art.data.title} — художник: ${artist}`}>
-          <Image src={art.data.image} alt={art.data.title} width={480} />
-        </a>
-        <p class="art-caption">
-          {art.data.title}
-          <br />
-          <span class="muted">
-            Художник:{" "}
-            <a href={routes.person(art.data.artist.id)}>{artist}</a>
-          </span>
-        </p>
+        {/* The reveal tween lives on an inner box: the filter's Flip animates the item itself and
+            restores the item's inline opacity/transform when it ends. */}
+        <div data-reveal>
+          <a href={full} data-lightbox={group} data-caption={`${art.data.title} — художник: ${artist}`}>
+            <Image src={art.data.image} alt={art.data.title} width={480} />
+          </a>
+          <p class="art-caption">
+            {art.data.title}
+            <br />
+            <span class="muted">
+              Художник:{" "}
+              <a href={routes.person(art.data.artist.id)}>{artist}</a>
+            </span>
+          </p>
+        </div>
       </li>
     ))
   }
