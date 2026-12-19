@@ -35,7 +35,13 @@ test('book covers, news pictures and the cosplay teaser sit in gold frames', asy
   for (const selector of ['.book-cover', '.news-card .framed', '.teaser .framed']) {
     expect(await cssOf(page.locator(selector).first(), 'border-image-source'), selector).toContain('url(');
   }
-  await expect(page.locator('.teaser .framed')).toHaveCSS('overflow', 'hidden');
+  await expect(page.locator('.teaser-clip')).toHaveCSS('overflow', 'hidden');
+  const frame = (await page.locator('.teaser .framed').boundingBox())!;
+  const clip = (await page.locator('.teaser-clip').boundingBox())!;
+  expect(clip.x - frame.x).toBeGreaterThanOrEqual(8);
+  expect(clip.y - frame.y).toBeGreaterThanOrEqual(8);
+  expect(frame.x + frame.width - (clip.x + clip.width)).toBeGreaterThanOrEqual(8);
+  expect(frame.y + frame.height - (clip.y + clip.height)).toBeGreaterThanOrEqual(8);
 });
 
 test('platform links are small cartouches that open in a new tab', async ({ page }) => {

@@ -37,7 +37,7 @@ const titleMask = await getImage({ src: titleArt, width: 640, format: 'webp' });
   <section class="panel" aria-labelledby="news-title">
     <h2 id="news-title">Новости</h2>
     <div class="news-grid">{latestNews.map((n) => <NewsCard entry={n} />)}</div>
-    <p><a href={routes.news()}>Все новости →</a></p>
+    <p class="more"><a class="btn" href={routes.news()}>Все новости</a></p>
   </section>
 
   <section class="panel" aria-labelledby="books-title">
@@ -47,13 +47,15 @@ const titleMask = await getImage({ src: titleArt, width: 640, format: 'webp' });
 
   {
     featured && (
-      <section class="panel teaser" aria-labelledby="teaser-title">
-        <div class="framed teaser-photo"><Image src={featured.data.photos[0].src} alt={featured.data.photos[0].alt} width={640} data-parallax /></div>
-        <div>
-          <span class="kicker">Косплей</span>
-          <h2 id="teaser-title">{featured.data.title}</h2>
-          <Credits shoot={featured} />
-          <a class="btn" href={routes.shoot(featured.id)}>Смотреть фотосет</a>
+      <section class="panel" aria-labelledby="teaser-title">
+        <h2 id="teaser-title">Косплей</h2>
+        <div class="teaser">
+          <div class="framed teaser-photo"><div class="teaser-clip"><Image src={featured.data.photos[0].src} alt={featured.data.photos[0].alt} width={640} data-parallax /></div></div>
+          <div>
+            <h3>{featured.data.title}</h3>
+            <Credits shoot={featured} />
+            <a class="btn" href={routes.shoot(featured.id)}>Смотреть фотосет</a>
+          </div>
         </div>
       </section>
     )

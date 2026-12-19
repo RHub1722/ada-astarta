@@ -31,6 +31,22 @@ test.describe('on a 375px phone', () => {
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
+
+  test('the kicker stays on one line', async ({ page }) => {
+    await page.goto('/');
+    expect((await page.locator('.hero-kicker').boundingBox())!.height).toBeLessThan(32);
+  });
+});
+
+test.describe('on a wide desktop', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('the hero buttons share one row', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop layout');
+    await page.goto('/');
+    const [a, b] = await page.locator('.hero-actions .btn').all();
+    expect((await a.boundingBox())!.y).toBe((await b.boundingBox())!.y);
+  });
 });
 
 test.describe('with reduced motion', () => {
