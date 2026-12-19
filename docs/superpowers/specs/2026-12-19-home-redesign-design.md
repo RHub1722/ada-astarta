@@ -39,21 +39,26 @@ Order and text as now: kicker «Хроники тьмы и шёлка», the nam
 - **Kicker:** framed by two gold lines. Each line fades in from the outside and ends in an 8 px diamond next to the text, length `clamp(2.5rem, 9vw, 7.5rem)`.
 - **Name:**
   - `<h1>` holds a visually hidden «Ада Астарта» and an Astro `<Image>` of `title.png` with `alt=""`, so the heading text stays real and screen readers do not read the name twice. Widths 640 and 1220, WebP, `loading="eager"`, `fetchpriority="high"`.
-  - Rendered width is `min(80vw, 1060px)`.
+  - Rendered width is `min(80vw, 1060px)`, and 94vw at 480 px wide and below. On short screens it is also bounded by the height left above the curtain's bright band (see «Layout»), with a floor of 18rem; `sizes` follows the same rules.
   - Two decorative layers sit inside the `<h1>` with `aria-hidden`. Both are masked by the same image, so light only lands on the gold:
     - *glow* — a radial gradient at `--mx/--my`;
     - *glint* — a diagonal light band.
 - **Buttons:**
   - Cartouche buttons with inline SVG icons: an open book, and the Telegram paper plane.
   - On the hero `--btn-h: 4.8rem`, `min-width: min(23rem, 100%)`, font 1.2rem.
+  - From 481 to 1199 px wide, and on screens under 920 px tall, `--btn-h: 4.2rem`, `min-width: min(18rem, 100%)`, font 1rem, letter-spacing 0.16em, so both buttons share one row from 900 px wide up.
   - At 480 px wide and below, `--btn-h: 3.8rem`, font 0.9rem and letter-spacing 0.12em. Neither button may cause horizontal scrolling at 375 px.
-- **Layout:** stays a centered grid filling the first screen, with bottom padding that keeps the buttons above the curtain's bright band.
+- **Layout:** stays a grid filling the first screen, centred vertically, with bottom padding that keeps the buttons above the curtain's bright band.
+  - The band starts at `bandTop` of `curtain.webp` (`public/bg/curtain-stars.json`), placed like `object-fit: cover` on a stage 40 px taller than the viewport at each end; on screen that is `max(75.03svh + 20px, 50svh + 14.09vw)`.
+  - The hero's content box ends 0.5rem above that line, and the name narrows on short screens so the kicker, the name, the tagline and the buttons all fit in it. Under 920 px tall the gaps between them are 0.8rem instead of 1.1rem.
 
 ### Motion
 
 - **Intro:** on the home page, first visit of the session, motion allowed — the same rule as today, and `data-intro` keeps its values `playing` / `played` / `skipped`.
+  - `data-intro="playing"` is set before the first paint: by the inline script in the head on a full load, and on `astro:after-swap` for a client-side navigation. So the start state is on screen from the first frame and nothing jumps from visible back to faint when the page finishes loading.
   - The title image goes from opacity 0.15 with a light blur and brightening to fully sharp over 1.2 s. It is never below 0.15, so it still counts for LCP.
-  - The kicker lines grow from the text outwards, and the tagline and buttons fade up.
+  - The kicker lines grow from the text outwards, and the tagline and buttons fade up from opacity 0.15 (the tagline is the home LCP element).
+  - `played` is set when the glint's animation has ended, with a timer as a fallback.
   - One glint sweeps across the gold after 0.9 s and lasts 1.6 s.
   - The background's `igniteSequence` stays.
   - The intro stops using SplitText; `scroll.ts` keeps it for inner-page titles.
@@ -62,7 +67,7 @@ Order and text as now: kicker «Хроники тьмы и шёлка», the nam
   - `pointermove` over the hero sets `--mx/--my` on the glow layer, throttled to animation frames.
   - The listeners are removed on `astro:before-swap`, like the other page modules.
   - The glow is hidden for touch, reduced motion and the animations-off toggle.
-- **Reduced motion or animations off:** static title, no glint and no glow; the title shows at full opacity at once.
+- **Reduced motion or animations off:** static title, no glint and no glow; the title shows at full opacity at once. Switching animations off mid-intro shows everything at once (no animation delays either).
 - **No constant animation:** nothing on the hero loops (the user turned looping star twinkle off earlier).
 
 ## Cartouche button (`.btn`, site-wide)
@@ -86,11 +91,11 @@ Order and text as now: kicker «Хроники тьмы и шёлка», the nam
   - `backdrop-filter` is dropped; that also closes the deferred note about blur cost on panels.
 - **Lines:** `::after` carries `panel-lines.svg`, a double gold line with sparks in the corner notches.
   - A CSS mask hides both lines across the top centre, over a span of `crown width + 2 × 20 px`.
-- **Crown:** `::before` carries `crown.png`, `--crown-w: clamp(200px, 32vw, 360px)`, in viewport units because percentages in `top` resolve against height.
+- **Crown:** `::before` carries `crown.webp`, `--crown-w: clamp(200px, 32vw, 360px)`, in viewport units because percentages in `top` resolve against height.
   - Its straight line sits exactly on the outer frame line.
   - Its two edges carry 9 px diamonds that end the broken frame lines.
-- **Spacing:** padding-top 4.4rem clears the scrolls; vertical margin between panels is 4.2rem, so the star above each panel clears the panel before.
-- **Headings:** `.panel > h2:first-child` becomes a centred section heading between two gold lines ending in diamonds, the same treatment as the hero kicker at heading size.
+- **Spacing:** padding-top 4.4rem clears the scrolls; vertical margin between panels is 4.2rem, so the star above each panel clears the panel before. Panels in a grid (`.panel-stack`, the news cards on `/news/`) get the same 4.2rem as the grid's gap, since grids do not collapse margins.
+- **Headings:** `.panel > h2:first-child` becomes a centred section heading between two gold lines ending in diamonds, the same treatment as the hero kicker at heading size. On narrow phones the lines shrink, down to nothing, so a long word never makes the heading wider than its panel.
 - **Behaviour kept:** the filter animation on the characters and gallery pages keeps working; the pseudo-elements never take pointer events.
 
 ## Framed pictures
@@ -112,7 +117,7 @@ Links still open in a new tab with `rel="noopener"`.
 
 ## Performance and accessibility
 
-- Home page, Lighthouse mobile: LCP stays under 2.5 s (today 1.1 s). The 640 px title should weigh about 40 KB.
+- Home page, Lighthouse mobile: LCP stays under 2.5 s (today 1.1 s). The 640 px title should weigh about 55 KB.
 - The book page must not get worse: its cover is still the LCP.
 - The name stays a real `<h1>` whose text is «Ада Астарта» (visually hidden; the picture has an empty `alt`); every decorative layer is `aria-hidden`.
 - Text contrast on the new fills is at least as good as today.
