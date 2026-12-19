@@ -27,7 +27,6 @@ export function initIntro(): () => void {
   }
   root.dataset.intro = 'playing';
   const title = document.querySelector<HTMLElement>('[data-intro-title]');
-  const fades = document.querySelectorAll<HTMLElement>('[data-intro-fade]');
   const split = title ? SplitText.create(title, { type: 'chars' }) : null;
   void whenBackgroundReady().then((bg) => bg.igniteSequence(1.6));
 
@@ -37,10 +36,9 @@ export function initIntro(): () => void {
       split?.revert();
     },
   });
-  tl.set([title, ...fades].filter((el): el is HTMLElement => el !== null), { opacity: 1 });
+  if (title) tl.set(title, { opacity: 1 });
   root.classList.remove('intro-pending');
-  if (split) tl.from(split.chars, { opacity: 0, y: 18, duration: 0.6, stagger: 0.06, ease: 'power2.out' }, 0.3);
-  tl.from(fades, { opacity: 0, y: 12, duration: 0.8, stagger: 0.15 }, 0.9);
+  if (split) tl.from(split.chars, { opacity: 0.15, y: 18, duration: 0.6, stagger: 0.06, ease: 'power2.out' }, 0.3);
   return () => {
     tl.kill();
     split?.revert();

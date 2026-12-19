@@ -35,6 +35,8 @@ function closeCurtain(): Promise<void> {
   document.documentElement.dataset.curtain = 'closing';
   return new Promise((resolve) => {
     settle = resolve;
+    // rAF-driven tweens stall in a hidden tab; never let the loader wait longer than this.
+    setTimeout(resolve, 600);
     tl = gsap
       .timeline({
         onComplete: () => {
@@ -71,7 +73,7 @@ function openCurtain(): void {
 document.addEventListener('astro:before-preparation', (event) => {
   const e = event as TransitionBeforePreparationEvent;
   const morph = Boolean(e.sourceElement?.closest('[data-transition="morph"]'));
-  if (!shouldUseCurtain({ motion: motionAllowed(), morph, samePage: e.from.pathname === e.to.pathname })) return;
+  if (!shouldUseCurtain({ motion: motionAllowed(), morph, samePage: e.from.pathname === e.to.pathname, hidden: document.hidden })) return;
   const originalLoader = e.loader;
   e.loader = async function () {
     try {

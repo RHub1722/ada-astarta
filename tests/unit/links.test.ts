@@ -24,4 +24,18 @@ describe('findBrokenLinks', () => {
       'index.html: link outside base /books/',
     ]);
   });
+
+  it('reports a page link without a trailing slash but accepts files', () => {
+    const html = '<a href="/b/books">x</a><link href="/b/_astro/a.css">';
+    expect(findBrokenLinks([{ file: 'index.html', html }], '/b/', exists)).toEqual([
+      'index.html: missing trailing slash /b/books',
+    ]);
+  });
+
+  it('reports a malformed percent-encoding as a broken link instead of throwing', () => {
+    const html = '<a href="/b/%E0%A4%A/">x</a>';
+    expect(findBrokenLinks([{ file: 'index.html', html }], '/b/', exists)).toEqual([
+      'index.html: broken link /b/%E0%A4%A/',
+    ]);
+  });
 });

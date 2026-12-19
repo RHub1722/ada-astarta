@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { stepHeat, targetHeat } from '../../src/background/heat';
 import { coverLayout, toScreen } from '../../src/background/layout';
-import { fpsTooLow, fxOptions, pickTier } from '../../src/background/tier';
+import { fpsTooLow, fxOptions, isSoftwareRenderer, pickTier } from '../../src/background/tier';
 
 describe('coverLayout', () => {
   it('fills a matching viewport exactly', () => {
@@ -54,5 +54,19 @@ describe('tiers', () => {
     expect(fpsTooLow(Array(90).fill(16.7))).toBe(false);
     expect(fpsTooLow(Array(90).fill(33))).toBe(true);
     expect(fpsTooLow([])).toBe(false);
+  });
+});
+
+describe('isSoftwareRenderer', () => {
+  it('detects software rasterizers', () => {
+    expect(isSoftwareRenderer('Google SwiftShader')).toBe(true);
+    expect(isSoftwareRenderer('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)')).toBe(true);
+    expect(isSoftwareRenderer('llvmpipe (LLVM 15.0.7, 256 bits)')).toBe(true);
+    expect(isSoftwareRenderer('Microsoft Basic Render Driver')).toBe(true);
+  });
+  it('accepts hardware renderers', () => {
+    expect(isSoftwareRenderer('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)')).toBe(false);
+    expect(isSoftwareRenderer('Apple M2')).toBe(false);
+    expect(isSoftwareRenderer('Adreno (TM) 730')).toBe(false);
   });
 });

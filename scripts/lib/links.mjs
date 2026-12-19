@@ -38,8 +38,19 @@ export function findBrokenLinks(pages, base, exists) {
         continue;
       }
       const rel = path.slice(base.length);
+      if (rel !== '' && !rel.endsWith('/') && !/\.[^/]+$/.test(rel)) {
+        problems.push(`${file}: missing trailing slash ${raw}`);
+        continue;
+      }
       const target = rel === '' || rel.endsWith('/') ? `${rel}index.html` : rel;
-      if (!exists(decodeURIComponent(target))) problems.push(`${file}: broken link ${raw}`);
+      let decoded;
+      try {
+        decoded = decodeURIComponent(target);
+      } catch {
+        problems.push(`${file}: broken link ${raw}`);
+        continue;
+      }
+      if (!exists(decoded)) problems.push(`${file}: broken link ${raw}`);
     }
   }
   return problems;

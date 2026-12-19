@@ -17,20 +17,24 @@
 
 ## Как добавить контент
 
-Все тексты лежат в `src/content/`, картинки — в `src/assets/`. Путь к картинке пишется относительно файла записи. После правки достаточно собрать сайт: страницы, ссылки, фильтры и поиск обновятся сами.
+Все тексты лежат в `src/content/`, картинки — в `src/assets/`. Путь к картинке пишется относительно файла записи. Проще всего скопировать существующую запись и поменять значения. После правки достаточно собрать сайт: страницы, ссылки, фильтры и поиск обновятся сами. Поля описаны в `src/content.config.ts`; обязательные перечислены ниже.
 
-- **Персонаж** — строка в `src/content/characters.yaml`. `id` строится как `<книга>/<латиница>`, например `povelitel-smerti/leonhard`. Страница появится по адресу `/books/povelitel-smerti/leonhard/`.
-- **Иллюстрация или мерч** — запись в `src/content/artworks.yaml`. Укажите `kind`, `artist`, `book` и список `characters`.
-- **Фотосет** — запись в `src/content/cosplay.yaml`. Если участник скрыл имя, не добавляйте его в `cosplayers`, а увеличьте `anonymousCosplayers`.
-- **Человек** (художник, косплеер, фотограф) — `src/content/people.yaml`. Ссылки задаются в `links`.
-- **Новость** — новый файл `.md` в `src/content/news/`. Меньший `order` показывается выше.
-- **Книга** — новый файл `.md` в `src/content/books/`.
+- **Книга** — новый файл `.md` в `src/content/books/`. Поля: `title`, `kind` (`cycle` или `standalone`), `order`, `cover`, `coverAlt`, `coverArtist`, `progress`.
+- **Персонаж** — запись в `src/content/characters.yaml`. Поля: `id` вида `<книга>/<латиница>` (например `povelitel-smerti/leonhard`), `name`, `book`, `order`. Страница появится по адресу `/books/povelitel-smerti/leonhard/`.
+- **Иллюстрация или мерч** — запись в `src/content/artworks.yaml`. Поля: `id`, `title`, `kind` (`illustration` или `merch`), `order`, `image`, `artist`, `book`; список `characters` необязателен.
+- **Фотосет** — запись в `src/content/cosplay.yaml`. Поля: `id`, `title`, `order`, `characters` (минимум один), `photographer`, `photos` (минимум одно: `src` и `alt`); `cosplayers` и `anonymousCosplayers` по умолчанию пусты. Если участник скрыл имя, не добавляйте его в `cosplayers`, а увеличьте `anonymousCosplayers`.
+- **Человек** (художник, косплеер, фотограф) — запись в `src/content/people.yaml`. Поля: `id`, `name`, `roles`; ссылки задаются в `links`.
+- **Новость** — новый файл `.md` в `src/content/news/`. Поля: `title`, `order`. Меньший `order` показывается выше.
+- **Рассказ** — запись в `src/content/stories.yaml`. Поля: `id`, `title`, `order`, `cover`, `coverAlt`.
+- **План** (серия, однотомник, задуманный рассказ) — запись в `src/content/plans.yaml`. Поля: `id`, `title`, `group` (`series`, `standalone` или `story`), `order`.
 
 Если ссылка указывает на несуществующую запись, сборка остановится и покажет, где ошибка.
 
 ## Фон «Занавес»
 
 Файлы фона: `public/bg/curtain.webp`, координаты звёзд — `public/bg/curtain-stars.json`. При замене картинки координаты нужно пересчитать:
+
+Нужен Python с Pillow и numpy.
 
 `python design/tools/find-stars.py design/backgrounds/<новый>.png public/bg/curtain-stars.json .tmp/stars-debug.png`
 
@@ -43,9 +47,10 @@
 3. Workflow `.github/workflows/deploy.yml` сам подставит адрес вида `https://<аккаунт>.github.io/<репозиторий>/`.
 
 **Свой домен:**
-- в Settings → Variables задать `SITE_URL=https://<домен>` и `BASE_PATH=/`;
+- в Settings → Secrets and variables → Actions → Variables задать `SITE_URL=https://<домен>` и `BASE_PATH=/`;
 - добавить файл `public/CNAME` с доменом.
 
 ## Известные ограничения
 
-- Lighthouse (мобильный профиль, headless Chrome без GPU): доступность 100, CLS 0, но производительность ниже цели (главная ≈ 66, книга ≈ 80), LCP главной ≈ 5 с, книги ≈ 2,8 с. Основная причина — непрерывная WebGL-отрисовка занавеса на программном рендере под 4-кратным замедлением CPU; на устройствах с GPU нагрузка заметно ниже.
+- Lighthouse (мобильный профиль, headless Chrome): доступность 100, CLS ≈ 0. Главная: производительность 94, LCP 0,8 с. Страница книги: производительность 83, LCP 2,8 с — цель (85 и 2,5 с) чуть не достигнута. Основная причина — выполнение общего скрипта страницы под 4-кратным замедлением CPU; LCP не зависит от размера фона (проверено блокировкой `curtain.webp`).
+- WebGL-занавес не включается на программном рендере (SwiftShader и подобные) и создаётся только после загрузки страницы; там остаётся 2D-слой со звёздами.

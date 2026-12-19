@@ -32,3 +32,7 @@ export function fpsTooLow(frameMs: number[], minFps = 40): boolean {
   const avg = frameMs.reduce((a, b) => a + b, 0) / frameMs.length;
   return 1000 / avg < minFps;
 }
+
+export function isSoftwareRenderer(name: string): boolean {
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}

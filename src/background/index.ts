@@ -51,6 +51,7 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
   const t0 = performance.now();
   let gl: CurtainGL | null = null;
   let glFailed = false;
+  let glAllowed = false;
   let tier: Tier = 'off';
   let opts: FxOptions = fxOptions('off', false);
   let downgraded = false;
@@ -95,7 +96,7 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
   const apply = () => {
     let next = pickTier({ motion: motionAllowed(), deviceMemory: nav.deviceMemory, cores: navigator.hardwareConcurrency });
     if (downgraded && next === 'full') next = 'low';
-    if (next === 'full' && !gl && !glFailed) {
+    if (next === 'full' && !gl && !glFailed && glAllowed) {
       gl = CurtainGL.create(glCanvas, img, data.bandTop);
       if (!gl) glFailed = true;
     }
@@ -167,4 +168,16 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
   apply();
   updateShift();
   resolveReady(controller);
+
+  // Create the WebGL curtain only once the page is idle, so it never competes with first paint.
+  const allowGl = () => {
+    glAllowed = true;
+    apply();
+  };
+  const scheduleGl = () => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(allowGl, { timeout: 1500 });
+    else window.setTimeout(allowGl, 1500);
+  };
+  if (document.readyState === 'complete') scheduleGl();
+  else window.addEventListener('load', scheduleGl, { once: true });
 }

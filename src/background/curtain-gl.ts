@@ -1,3 +1,5 @@
+import { isSoftwareRenderer } from './tier';
+
 const VERT = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}`;
 
 const FRAG = `precision highp float;
@@ -24,6 +26,11 @@ void main() {
   c *= 1. - .56 * dot(q, q);
   gl_FragColor = vec4(c, 1.);
 }`;
+
+function rendererName(gl: WebGLRenderingContext): string {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+}
 
 export interface GlFrame {
   time: number;
@@ -74,6 +81,7 @@ export class CurtainGL {
   static create(canvas: HTMLCanvasElement, image: HTMLImageElement, bandTop: number): CurtainGL | null {
     const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false });
     if (!gl) return null;
+    if (isSoftwareRenderer(rendererName(gl))) return null;
     try {
       return new CurtainGL(gl, image, bandTop);
     } catch (error) {
