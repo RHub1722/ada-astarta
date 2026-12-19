@@ -1,0 +1,51 @@
+// @ts-check
+export const SOURCE_BASE = 'https://ada-astarta.lovable.app/__l5e/assets-v1/';
+
+/** @param {string} folder @param {string} uuid @param {string} file */
+const img = (folder, uuid, file) => ({ source: `${uuid}/${file}`, dest: `${folder}/${file}` });
+
+/** @type {{ source: string; dest: string }[]} */
+export const IMAGES = [
+  img('news', 'df700e81-b744-417f-88c5-17b589fa6e55', 'news_povelitel_smerti_print.jpg'),
+  img('author', '7e8e4468-6a14-4ec6-acf2-2f89e1d295f5', 'author_portrait.png'),
+  img('covers', 'd3931a78-05d2-45ff-9162-08b99c8e67e0', 'cover_povelitel_smerti.png'),
+  img('covers', '3d3f90d7-af70-4d19-98d2-aabe85faaaca', 'cover_razorvat_okovi.png'),
+  img('covers', '47fbeeac-205c-4044-bc7f-80b6bf40a558', 'cover_prizrachnaya_simfoniya.webp'),
+  img('covers', 'cec125a7-4d8c-4f0e-974f-dd98f60221c0', 'cover_klinok_bedstviya.jpg'),
+  img('stories', 'a8b205f9-d115-47ba-9317-76c1a7b294cc', 'story_childhood.jpg'),
+  img('stories', '266c9735-7f90-413e-9c47-c957f18049d0', 'story_heir.jpg'),
+  img('stories', '40c96e44-7eaa-4b4c-a3bc-1d08c07a1d56', 'story_fourteenth_spring.jpg'),
+  img('stories', '29e724e9-e846-4e40-a4f3-201e9513ecd8', 'story_inquisitor.jpg'),
+  img('stories', '5970f184-1fd2-42db-bbec-0941424e0c89', 'story_widow.jpg'),
+  img('stories', '1aff4aaa-588e-4fca-89a2-f8afaecd0f84', 'story_tea.jpg'),
+  img('stories', '56fcee47-c617-4cbf-ac3e-d563e63a9ccb', 'story_revenge_ball.jpg'),
+  img('stories', '0f5fecfe-9807-46ed-8618-c63069443345', 'story_not_in_time.jpg'),
+  img('stories', '8310cab1-9e12-4f3d-8b55-e25f807a6470', 'story_broken_glass.jpg'),
+  img('stories', 'b877d3c1-46cb-4884-b15d-6e7334ea3a6f', 'story_falling_stars.jpg'),
+  img('art', 'c09202b7-5600-417c-9e62-3f6d593f7d05', 'art_leonhard.png'),
+  img('art', '496ef164-9a05-4ad3-8b33-78b95775656f', 'art_isaac.png'),
+  img('art', 'cb951930-fbdc-4d3c-93cd-25e13de8266b', 'art_rosaria.webp'),
+  img('art', '92bfa586-87d1-49a3-8001-034d039752c1', 'art_dominic.png'),
+  img('art', '80e4db4e-4b86-4bce-aad7-384b1dc6da31', 'art_gao_ryuo.webp'),
+  img('art', 'b5da1870-1901-42c7-899c-58fb371da39e', 'art_fresco_dominic_sua.jpg'),
+  img('art', '9c7db1a2-8697-44c2-ae0a-70dac5d77d63', 'art_kress_kota_home_v2.webp'),
+  img('art', '882554fb-cc5c-4294-a0b1-c7792cf50a13', 'art_leonhard_bw.png'),
+  img('art', '37413502-288e-4ebf-8967-3f3a22d0c5ab', 'art_dominic_bw.png'),
+  img('art', 'df4d120a-7cf8-4a30-9fab-7f169e478d71', 'art_rosaria_bw.jpg'),
+  img('art', '94654c59-bf3e-45ec-9893-f7abc42e0b3d', 'art_el_dabord.png'),
+  img('art', 'e853d12c-ee79-4ade-8ccc-f22ef5581332', 'art_meridias.jpg'),
+  img('art', 'bbe7460f-5cf9-4b4f-9aeb-1485afa86d42', 'art_leyla.jpg'),
+  img('art', 'dcbdc9e1-1235-44ad-9598-9b71d64eef08', 'art_shikat.webp'),
+  img('cosplay', 'a05272c7-ab0e-4572-8611-07e1c36afe45', 'cosplay_leonhard_1.jpg'),
+  img('cosplay', '024825bf-934a-4d3f-9a6a-2e58951a510e', 'cosplay_leonhard_2.jpg'),
+  img('cosplay', '11adb253-3424-4ff8-95c9-6a26184f9f28', 'cosplay_leonhard_3.jpg'),
+  img('cosplay', 'f92900d0-ebea-41fe-8b5b-e3eb6ae9133d', 'cosplay_ayzek_1.jpg'),
+  img('cosplay', '1b526b4a-903a-4118-9e5c-8eaafdf6e87a', 'cosplay_leonhard_4.webp'),
+  img('cosplay', 'e2c4e942-668f-4e33-8311-6fcff1c1064d', 'cosplay_leonhard_ayzek_1.webp'),
+  img('cosplay', '24f38c92-37ec-433f-be25-808ba71f9324', 'cosplay_leonhard_ayzek_3.webp'),
+  img('cosplay', '984e931d-6342-4e3c-8816-9320f71c9458', 'cosplay_ayzek_2.webp'),
+  img('cosplay', 'e204f6f3-c15f-474d-8e5d-48515e3e8097', 'cosplay_leonhard_ayzek_2.webp'),
+  img('merch', 'ebd1f5ff-f96c-4783-8f98-515f92d879ee', 'bookmark_leonhard.png'),
+  img('merch', '4b723398-d6d1-4fed-9270-b413e252e01c', 'bookmark_dominic.png'),
+  img('merch', '48e9cc02-2de6-4d4d-b6a2-48f1dfc8ba55', 'bookmark_rosaria.png'),
+];
