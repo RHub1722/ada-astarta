@@ -1,13 +1,11 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
 ---
 
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <title>Ада Астарта</title>
-  </head>
-  <body>
-    <h1>Ада Астарта</h1>
-  </body>
-</html>
+<BaseLayout page="home">
+  <section class="hero">
+    <h1 class="hero-title">{site.author}</h1>
+    <p class="hero-tagline">{site.tagline}</p>
+  </section>
+</BaseLayout>

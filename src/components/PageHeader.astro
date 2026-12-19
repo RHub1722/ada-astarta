@@ -1,0 +1,20 @@
+---
+import type { Crumb } from '../lib/types';
+import Breadcrumbs from './Breadcrumbs.astro';
+import LaceDivider from './LaceDivider.astro';
+
+interface Props {
+  title: string;
+  lead?: string;
+  crumbs: Crumb[];
+}
+
+const { title, lead, crumbs } = Astro.props;
+---
+
+<header class="page-header">
+  <Breadcrumbs items={crumbs} />
+  <h1 data-reveal="lines">{title}</h1>
+  {lead && <p class="lead" data-reveal>{lead}</p>}
+  <LaceDivider />
+</header>

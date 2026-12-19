@@ -1,0 +1,55 @@
+---
+import '@fontsource/old-standard-tt/400.css';
+import '@fontsource/old-standard-tt/400-italic.css';
+import '@fontsource/old-standard-tt/700.css';
+import '@fontsource/pt-serif/400.css';
+import '@fontsource/pt-serif/400-italic.css';
+import '@fontsource/pt-serif/700.css';
+import '../styles/global.css';
+import '../styles/components.css';
+import { ClientRouter } from 'astro:transitions';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { site } from '../data/site';
+import { ensureValidContent } from '../lib/data';
+import { url } from '../lib/paths';
+
+interface Props {
+  title?: string;
+  description?: string;
+  page?: 'home' | 'inner';
+}
+
+const { title, description = site.tagline, page = 'inner' } = Astro.props;
+const fullTitle = title ? `${title} — ${site.author}` : `${site.author} — готические романы`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+await ensureValidContent();
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#070b1d" />
+    <ClientRouter />
+  </head>
+  <body data-page={page}>
+    <a class="skip-link" href="#main">К содержанию</a>
+    <Header />
+    <main id="main" class="page">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

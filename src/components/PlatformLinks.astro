@@ -1,0 +1,24 @@
+---
+import type { LinkItem } from '../lib/types';
+
+interface Props {
+  items: readonly LinkItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="platform-links">
+  {
+    items.map((item) => (
+      <li>
+        <a href={item.href} target="_blank" rel="noopener">
+          <span class="platform-glyph" aria-hidden="true">❖</span>
+          <span class="platform-label">{item.label}</span>
+          {item.host && <span class="muted platform-host">{item.host}</span>}
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

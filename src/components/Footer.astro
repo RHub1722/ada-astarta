@@ -1,0 +1,23 @@
+---
+import { site } from '../data/site';
+import { routes } from '../lib/paths';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="brand" href={routes.home()}>{site.author}</a>
+    <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <ul class="footer-socials">
+      {
+        site.socials.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener">{s.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="muted">© {year} {site.author}</p>
+  </div>
+</footer>
