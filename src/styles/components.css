@@ -32,8 +32,9 @@ html[data-motion='off'] .title-glint { display: none; }
   .hero-title { width: 94vw; }
 }
 
-/* intro (home, first visit, motion on): the name brightens from a faint glow (never below 0.15, so it
-   still counts for LCP), one glint crosses the gold, the kicker lines grow, the rest fades up */
+/* intro (home, first visit, motion on; data-intro is set before the first paint, see intro.ts): the name
+   brightens from a faint glow, one glint crosses the gold, the kicker lines grow, the rest fades up. Nothing
+   starts below opacity 0.15, so the name and the tagline (the home LCP element) still count for LCP. */
 html[data-intro='playing'] .hero-title img { animation: title-rise 1.2s ease-out both; }
 html[data-intro='playing'] .title-glint { animation: title-glint 1.6s 0.9s ease-in-out both; }
 html[data-intro='playing'] .hero-kicker::before,
@@ -44,7 +45,7 @@ html[data-intro='playing'] .hero-actions[data-intro-fade] { animation-delay: 0.7
 @keyframes title-rise { from { opacity: 0.15; filter: blur(3px) brightness(1.6); } }
 @keyframes title-glint { from { background-position: 130% 0; } to { background-position: -30% 0; } }
 @keyframes kicker-line { from { scale: 0 1; } }
-@keyframes intro-fade { from { opacity: 0; translate: 0 10px; } }
+@keyframes intro-fade { from { opacity: 0.15; translate: 0 10px; } }
 
 .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 2rem 1.5rem; }
 .book-card-link { display: block; color: inherit; text-decoration: none; }

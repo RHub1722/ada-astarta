@@ -5,7 +5,7 @@ import { initFilters } from './filter';
 import { initFlip } from './flip';
 import { initHeader } from './header';
 import { initHeroGlow } from './hero';
-import { initIntro } from './intro';
+import { armIntro, initIntro } from './intro';
 import { afterPaint, onPage } from './lifecycle';
 import { initLightbox } from './lightbox';
 import { initMotionToggle } from './motion-toggle';
@@ -19,6 +19,7 @@ import './transitions';
 initCursor();
 onMotionChange(applyMotionAttr);
 document.addEventListener('astro:after-swap', applyMotionAttr);
+document.addEventListener('astro:after-swap', armIntro);
 // Decoration starts after the first paint so it never delays the page's main content.
 afterPaint(mountBackground);
 

@@ -21,7 +21,7 @@ const titleMask = await getImage({ src: titleArt, width: 640, format: 'webp' });
 <BaseLayout page="home">
   <section class="hero" aria-labelledby="hero-title">
     <p class="kicker hero-kicker" data-intro-fade>{site.kicker}</p>
-    <h1 id="hero-title" class="hero-title" data-intro-title style={`--title-mask: url("${titleMask.src}")`}>
+    <h1 id="hero-title" class="hero-title" style={`--title-mask: url("${titleMask.src}")`}>
       <span class="visually-hidden">{site.author}</span>
       <Image src={titleArt} alt="" widths={[640, 1220]} sizes="min(80vw, 1060px)" format="webp" loading="eager" fetchpriority="high" />
       <span class="title-glow" aria-hidden="true"></span>
