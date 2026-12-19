@@ -18,3 +18,14 @@ test('a <button> gets the same cartouche as a link', async ({ page }) => {
   expect(await cssOf(btn, 'border-image-source')).toContain('url(');
   await expect(btn).toHaveCSS('white-space', 'nowrap');
 });
+
+test('panels are crowned with the filigree and their lines break around it', async ({ page }) => {
+  await page.goto('/contacts/');
+  const panel = page.locator('.panel').first();
+  const crown = await cssOf(panel, 'background-image', '::before');
+  expect(crown.match(/url\(/g)?.length).toBe(3); // crown + the two diamonds ending the broken lines
+  expect(await cssOf(panel, 'border-image-source', '::after')).toContain('url(');
+  expect(await cssOf(panel, 'mask-image', '::after')).toContain('linear-gradient');
+  expect(await cssOf(panel, 'backdrop-filter')).toBe('none');
+  await expect(panel.locator('h2').first()).toHaveCSS('justify-content', 'center');
+});

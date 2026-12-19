@@ -29,6 +29,8 @@ test('an unknown address shows the 404 page', async ({ page }) => {
 test('the gallery filters by artist', async ({ page }) => {
   await page.goto('/gallery/');
   await page.getByRole('group', { name: 'Художник' }).getByRole('button', { name: 'Lexiconic' }).click();
+  // the reveal is scroll-triggered, so scroll to the item as a visitor would
+  await page.getByRole('img', { name: 'Леонхард ч/б' }).scrollIntoViewIfNeeded();
   await expectFullyShown(page.getByRole('img', { name: 'Леонхард ч/б' }));
   await expect(page.getByRole('img', { name: 'Меридиас' })).toBeHidden();
 });

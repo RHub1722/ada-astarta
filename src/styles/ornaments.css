@@ -58,3 +58,59 @@
   fill: #ecc979;
   filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 4px rgb(243 214 138 / 0.4));
 }
+
+/* Crowned panel: navy body with drawn-in corners (panel-fill.svg), a double gold line on ::after
+   (panel-lines.svg) that breaks around the crown, and the mockup's star filigree on ::before.
+   crown.webp is 381×121 with its straight line at y = 44; that line sits on the outer frame line,
+   4px below the panel's top edge. Sizes are in vw, not %, because % in `top` resolves against height. */
+.panel {
+  --crown-w: clamp(200px, 32vw, 360px);
+  --crown-gap: 20px;
+  --crown-span: calc(var(--crown-w) + 2 * var(--crown-gap));
+  --crown-line: calc(var(--crown-w) * 44 / 381);
+  position: relative;
+  margin-block: 4.2rem;
+  padding: 4.4rem clamp(1.2rem, 4vw, 3rem) clamp(1.6rem, 3vw, 2.8rem);
+  border: 0 solid transparent;
+  border-image: url('../assets/ornaments/panel-fill.svg') 40 fill / 40px / 0 stretch;
+}
+.panel::after {
+  --gap-mask: linear-gradient(90deg, #000 calc(50% - var(--crown-span) / 2), transparent 0 calc(50% + var(--crown-span) / 2), #000 0) top / 100% 16px no-repeat, linear-gradient(#000 0 0) 0 16px / 100% calc(100% - 16px) no-repeat;
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0 solid transparent;
+  border-image: url('../assets/ornaments/panel-lines.svg') 40 / 40px / 0 stretch;
+  pointer-events: none;
+  -webkit-mask: var(--gap-mask);
+  mask: var(--gap-mask);
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  top: calc(4px - var(--crown-line));
+  left: 50%;
+  width: var(--crown-span);
+  height: calc(var(--crown-w) * 121 / 381);
+  translate: -50% 0;
+  background:
+    url('../assets/ornaments/crown.webp') center top / var(--crown-w) auto no-repeat,
+    var(--diamond) left 0 top calc(var(--crown-line) - 4.5px) / 9px 9px no-repeat,
+    var(--diamond) right 0 top calc(var(--crown-line) - 4.5px) / 9px 9px no-repeat;
+  filter: drop-shadow(0 0 6px rgb(243 214 138 / 0.35));
+  pointer-events: none;
+}
+
+/* section heading: centred between gold lines that end in diamonds next to the text */
+.panel > h2:first-child { display: flex; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
+.panel > h2:first-child::before,
+.panel > h2:first-child::after {
+  content: '';
+  flex: none;
+  width: clamp(2rem, 8vw, 6rem);
+  height: 10px;
+  background: var(--diamond) right center / 9px 9px no-repeat, linear-gradient(90deg, transparent, var(--gold)) left center / calc(100% - 13px) 1px no-repeat;
+}
+.panel > h2:first-child::after {
+  background: var(--diamond) left center / 9px 9px no-repeat, linear-gradient(270deg, transparent, var(--gold)) right center / calc(100% - 13px) 1px no-repeat;
+}
