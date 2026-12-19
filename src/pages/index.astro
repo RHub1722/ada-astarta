@@ -39,7 +39,7 @@ const featured = shoots[0];
   {
     featured && (
       <section class="panel teaser" aria-labelledby="teaser-title">
-        <Image src={featured.data.photos[0].src} alt={featured.data.photos[0].alt} width={640} data-parallax />
+        <div class="framed teaser-photo"><Image src={featured.data.photos[0].src} alt={featured.data.photos[0].alt} width={640} data-parallax /></div>
         <div>
           <span class="kicker">Косплей</span>
           <h2 id="teaser-title">{featured.data.title}</h2>

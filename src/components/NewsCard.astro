@@ -19,7 +19,7 @@ const artist = entry.data.imageArtist ? (await getPeople()).get(entry.data.image
   {
     entry.data.image && (
       <figure>
-        <Image src={entry.data.image} alt={entry.data.imageAlt ?? ''} width={720} />
+        <div class="framed"><Image src={entry.data.image} alt={entry.data.imageAlt ?? ''} width={720} /></div>
         {artist && (
           <figcaption class="muted">
             Художник иллюстрации:{" "}

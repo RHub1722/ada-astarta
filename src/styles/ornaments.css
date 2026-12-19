@@ -114,3 +114,17 @@
 .panel > h2:first-child::after {
   background: var(--diamond) left center / 9px 9px no-repeat, linear-gradient(270deg, transparent, var(--gold)) right center / calc(100% - 13px) 1px no-repeat;
 }
+
+/* Framed picture: double gold line with drawn-in corners and sparks (card-frame.svg, 40-unit slices at 18px). */
+.framed,
+.book-cover {
+  padding: 9px;
+  border: 0 solid transparent;
+  border-image: url('../assets/ornaments/card-frame.svg') 40 / 18px / 0 stretch;
+  filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.55));
+}
+.book-cover .book-glint { inset: 9px; }
+
+/* platform links: a centred, wrapping row of small cartouches */
+.btn-sm { --btn-h: 3.2rem; min-width: 0; }
+.platform-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.6rem; margin: 0; padding: 0; list-style: none; }

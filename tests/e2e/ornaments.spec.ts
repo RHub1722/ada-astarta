@@ -29,3 +29,19 @@ test('panels are crowned with the filigree and their lines break around it', asy
   expect(await cssOf(panel, 'backdrop-filter')).toBe('none');
   await expect(panel.locator('h2').first()).toHaveCSS('justify-content', 'center');
 });
+
+test('book covers, news pictures and the cosplay teaser sit in gold frames', async ({ page }) => {
+  await page.goto('/');
+  for (const selector of ['.book-cover', '.news-card .framed', '.teaser .framed']) {
+    expect(await cssOf(page.locator(selector).first(), 'border-image-source'), selector).toContain('url(');
+  }
+  await expect(page.locator('.teaser .framed')).toHaveCSS('overflow', 'hidden');
+});
+
+test('platform links are small cartouches that open in a new tab', async ({ page }) => {
+  await page.goto('/contacts/');
+  const link = page.getByRole('link', { name: 'Author.Today', exact: true }).first();
+  await expect(link).toHaveClass(/\bbtn\b/);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener');
+});
