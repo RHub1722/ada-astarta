@@ -1,0 +1,33 @@
+- id: leonhard
+  title: Леонхард
+  order: 1
+  characters: [povelitel-smerti/leonhard]
+  cosplayers: [aristel]
+  anonymousCosplayers: 0
+  photographer: prostoknopka
+  photos:
+    - { src: ../assets/cosplay/cosplay_leonhard_1.jpg, alt: "Леонхард — косплей Aristel, фото Prostoknopka, кадр 1" }
+    - { src: ../assets/cosplay/cosplay_leonhard_2.jpg, alt: "Леонхард — косплей Aristel, фото Prostoknopka, кадр 2" }
+    - { src: ../assets/cosplay/cosplay_leonhard_3.jpg, alt: "Леонхард — косплей Aristel, фото Prostoknopka, кадр 3" }
+    - { src: ../assets/cosplay/cosplay_leonhard_4.webp, alt: "Леонхард — косплей Aristel, фото Prostoknopka, кадр 4" }
+- id: leonhard-i-ayzek
+  title: Леонхард и Айзек
+  order: 2
+  characters: [povelitel-smerti/leonhard, povelitel-smerti/ayzek]
+  cosplayers: [aristel]
+  anonymousCosplayers: 1
+  photographer: prostoknopka
+  photos:
+    - { src: ../assets/cosplay/cosplay_leonhard_ayzek_1.webp, alt: "Леонхард и Айзек — фото Prostoknopka, кадр 1" }
+    - { src: ../assets/cosplay/cosplay_leonhard_ayzek_2.webp, alt: "Леонхард и Айзек — фото Prostoknopka, кадр 2" }
+    - { src: ../assets/cosplay/cosplay_leonhard_ayzek_3.webp, alt: "Леонхард и Айзек — фото Prostoknopka, кадр 3" }
+- id: ayzek
+  title: Айзек
+  order: 3
+  characters: [povelitel-smerti/ayzek]
+  cosplayers: []
+  anonymousCosplayers: 1
+  photographer: prostoknopka
+  photos:
+    - { src: ../assets/cosplay/cosplay_ayzek_1.jpg, alt: "Айзек — фото Prostoknopka, кадр 1" }
+    - { src: ../assets/cosplay/cosplay_ayzek_2.webp, alt: "Айзек — фото Prostoknopka, кадр 2" }

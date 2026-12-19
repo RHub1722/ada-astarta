@@ -1,0 +1,12 @@
+- id: yoma
+  name: Yoma (Yaamoori)
+  roles: [artist]
+- id: lexiconic
+  name: Lexiconic
+  roles: [artist]
+- id: aristel
+  name: Aristel
+  roles: [cosplayer]
+- id: prostoknopka
+  name: Prostoknopka
+  roles: [photographer]

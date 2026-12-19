@@ -1,0 +1,31 @@
+# Повелитель Смерти
+- { id: povelitel-smerti/leonhard, name: Леонхард, book: povelitel-smerti, order: 1, age: 21 год, role: Повелитель Смерти }
+- { id: povelitel-smerti/dominik, name: Доминик, book: povelitel-smerti, order: 2, age: 25 лет, role: Каратель }
+- { id: povelitel-smerti/rozariya, name: Розария, book: povelitel-smerti, order: 3, age: 19 лет, role: дочь Пожирателя Душ }
+- { id: povelitel-smerti/ayzek, name: Айзек, book: povelitel-smerti, order: 4, age: 23 года, role: личный раб Повелителя Смерти }
+- { id: povelitel-smerti/gao, name: Гао, book: povelitel-smerti, order: 5, age: 23 года, role: отборный военный раб }
+- { id: povelitel-smerti/ryuo, name: Рюо, book: povelitel-smerti, order: 6, age: 23 года, role: отборный военный раб }
+- { id: povelitel-smerti/sua, name: Суа, book: povelitel-smerti, order: 7, age: 25 лет, role: отборный военный раб }
+- { id: povelitel-smerti/kota, name: Кота, book: povelitel-smerti, order: 8, age: 10 лет, role: раб }
+- { id: povelitel-smerti/kress, name: Крэсс, book: povelitel-smerti, order: 9, role: раб }
+- { id: povelitel-smerti/avgust, name: Август, book: povelitel-smerti, order: 10, role: Пожиратель Душ }
+- { id: povelitel-smerti/estel, name: Эстель, book: povelitel-smerti, order: 11, role: дочь первого в истории Повелителя Смерти }
+- { id: povelitel-smerti/vesterian, name: Вестериан, book: povelitel-smerti, order: 12, role: второй в истории Повелитель Смерти }
+# Разорвать Оковы
+- { id: razorvat-okovy/el-dabord, name: "Эль Д'Аборд", book: razorvat-okovy, order: 1, age: 14 лет, role: демон }
+- { id: razorvat-okovy/meridias, name: Меридиас, book: razorvat-okovy, order: 2, age: 25 лет, role: человек }
+- { id: razorvat-okovy/leyla, name: Лейла, book: razorvat-okovy, order: 3, age: 20 лет, role: эльфийка }
+- { id: razorvat-okovy/shikat, name: Шикат, book: razorvat-okovy, order: 4, age: 23 года, role: дракон }
+- { id: razorvat-okovy/avgust, name: Август, book: razorvat-okovy, order: 5, role: человек }
+- { id: razorvat-okovy/malfas-dabord, name: "Малфас Д'Аборд", book: razorvat-okovy, order: 6, role: демон }
+- { id: razorvat-okovy/revenar-dabord, name: "Ревенар Д'Аборд", book: razorvat-okovy, order: 7, role: демонесса }
+- { id: razorvat-okovy/valaris-dabord, name: "Валарис Д'Аборд", book: razorvat-okovy, order: 8, age: 16 лет, role: демон }
+- { id: razorvat-okovy/violanta-dabord, name: "Виоланта Д'Аборд", book: razorvat-okovy, order: 9, age: 13 лет, role: демонесса }
+- { id: razorvat-okovy/elorian-dabord, name: "Элориан Д'Аборд", book: razorvat-okovy, order: 10, age: 12 лет, role: демон }
+# Призрачная Симфония
+- { id: prizrachnaya-simfoniya/shantal, name: Шанталь, book: prizrachnaya-simfoniya, order: 1, age: 16 лет }
+- { id: prizrachnaya-simfoniya/pyer, name: Пьер, book: prizrachnaya-simfoniya, order: 2, age: 17 лет }
+- { id: prizrachnaya-simfoniya/eloiza, name: Элоиза, book: prizrachnaya-simfoniya, order: 3, age: 17 лет }
+- { id: prizrachnaya-simfoniya/etyen, name: Этьен, book: prizrachnaya-simfoniya, order: 4, age: 17 лет }
+- { id: prizrachnaya-simfoniya/zhan, name: Жан, book: prizrachnaya-simfoniya, order: 5, age: 14 лет }
+- { id: prizrachnaya-simfoniya/zherom, name: Жером, book: prizrachnaya-simfoniya, order: 6, age: 64 года }

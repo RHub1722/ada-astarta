@@ -1,0 +1,10 @@
+- { id: poka-dogoraet-detstvo, order: 1, title: "Пока догорает детство или Сирота при живых родителях", cover: ../assets/stories/story_childhood.jpg, coverAlt: "Обложка рассказа «Пока догорает детство»" }
+- { id: naslednik-chuzhikh-zemel, order: 2, title: "Наследник чужих земель или Я говорю на чужих языках", cover: ../assets/stories/story_heir.jpg, coverAlt: "Обложка рассказа «Наследник чужих земель»" }
+- { id: chetyrnadtsataya-vesna, order: 3, title: "Четырнадцатая весна", cover: ../assets/stories/story_fourteenth_spring.jpg, coverAlt: "Обложка рассказа «Четырнадцатая весна»" }
+- { id: inkvizitor, order: 4, title: "Инквизитор или Суд над судьей", cover: ../assets/stories/story_inquisitor.jpg, coverAlt: "Обложка рассказа «Инквизитор»" }
+- { id: vdova-grafa, order: 5, title: "Вдова графа", cover: ../assets/stories/story_widow.jpg, coverAlt: "Обложка рассказа «Вдова графа»" }
+- { id: chay-dlya-gospodina, order: 6, title: "Чай для господина", cover: ../assets/stories/story_tea.jpg, coverAlt: "Обложка рассказа «Чай для господина»" }
+- { id: bal-mesti, order: 7, title: "Бал мести в поместье герцога или Четверть до полуночи", cover: ../assets/stories/story_revenge_ball.jpg, coverAlt: "Обложка рассказа «Бал мести в поместье герцога»" }
+- { id: ya-ne-uspela, order: 8, title: "Я не успела", cover: ../assets/stories/story_not_in_time.jpg, coverAlt: "Обложка рассказа «Я не успела»" }
+- { id: bitoe-steklo, order: 9, title: "Битое стекло", cover: ../assets/stories/story_broken_glass.jpg, coverAlt: "Обложка рассказа «Битое стекло»" }
+- { id: kogda-padali-zvezdy, order: 10, title: "Когда падали звёзды", cover: ../assets/stories/story_falling_stars.jpg, coverAlt: "Обложка рассказа «Когда падали звёзды»" }

@@ -1,0 +1,14 @@
+- { id: siberitskaya-imperiya, group: series, order: 1, title: Сиберитская Империя, note: планируется 7 томов }
+- { id: urok-istorii, group: standalone, order: 2, title: Урок истории }
+- { id: zakat, group: standalone, order: 3, title: Закат }
+- { id: shakhmatnaya-partiya, group: standalone, order: 4, title: Шахматная партия }
+- { id: velikiy-siyelu, group: standalone, order: 5, title: Великий Сийелу }
+- { id: ostrov-vsedozvolennosti, group: standalone, order: 6, title: Остров вседозволенности }
+- { id: serdtse-eskadora, group: standalone, order: 7, title: Сердце Эскадора }
+- { id: kultist, group: standalone, order: 8, title: Культист }
+- { id: chernaya-liliya, group: story, order: 9, title: Черная лилия }
+- { id: virus, group: story, order: 10, title: Вирус }
+- { id: nebesnaya-sineva, group: story, order: 11, title: Небесная синева }
+- { id: kislotnyy-dozhd, group: story, order: 12, title: Кислотный дождь }
+- { id: dulo-voyny, group: story, order: 13, title: Дуло войны }
+- { id: posobie-po-ubiystvu, group: story, order: 14, title: Пособие по убийству }

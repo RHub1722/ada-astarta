@@ -1,0 +1,17 @@
+- { id: leonhard-detskaya, order: 1, kind: illustration, title: Леонхард со своей детской версией, image: ../assets/art/art_leonhard.png, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/leonhard] }
+- { id: ayzek-detskaya, order: 2, kind: illustration, title: Айзек со своей детской версией, image: ../assets/art/art_isaac.png, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/ayzek] }
+- { id: rozariya-detskaya, order: 3, kind: illustration, title: Розария со своей детской версией, image: ../assets/art/art_rosaria.webp, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/rozariya] }
+- { id: dominik-detskaya, order: 4, kind: illustration, title: Доминик со своей детской версией, image: ../assets/art/art_dominic.png, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/dominik] }
+- { id: gao-ryuo-detskie, order: 5, kind: illustration, title: Гао и Рюо со своими детскими версиями, image: ../assets/art/art_gao_ryuo.webp, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/gao, povelitel-smerti/ryuo] }
+- { id: freska-dominik-sua, order: 6, kind: illustration, title: Фреска с персонажами Доминик и Суа, image: ../assets/art/art_fresco_dominic_sua.jpg, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/dominik, povelitel-smerti/sua] }
+- { id: kress-kota-dom, order: 7, kind: illustration, title: "Крэсс и Кота в своём доме, версия 2", image: ../assets/art/art_kress_kota_home_v2.webp, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/kress, povelitel-smerti/kota] }
+- { id: leonhard-chb, order: 8, kind: illustration, title: Леонхард ч/б, image: ../assets/art/art_leonhard_bw.png, artist: lexiconic, book: povelitel-smerti, characters: [povelitel-smerti/leonhard] }
+- { id: dominik-chb, order: 9, kind: illustration, title: Доминик ч/б, image: ../assets/art/art_dominic_bw.png, artist: lexiconic, book: povelitel-smerti, characters: [povelitel-smerti/dominik] }
+- { id: rozariya-chb, order: 10, kind: illustration, title: Розария ч/б, image: ../assets/art/art_rosaria_bw.jpg, artist: lexiconic, book: povelitel-smerti, characters: [povelitel-smerti/rozariya] }
+- { id: el-dabord, order: 11, kind: illustration, title: "Эль Д'Аборд", image: ../assets/art/art_el_dabord.png, artist: yoma, book: razorvat-okovy, characters: [razorvat-okovy/el-dabord] }
+- { id: meridias, order: 12, kind: illustration, title: Меридиас, image: ../assets/art/art_meridias.jpg, artist: yoma, book: razorvat-okovy, characters: [razorvat-okovy/meridias] }
+- { id: leyla, order: 13, kind: illustration, title: Лейла, image: ../assets/art/art_leyla.jpg, artist: yoma, book: razorvat-okovy, characters: [razorvat-okovy/leyla] }
+- { id: shikat, order: 14, kind: illustration, title: Шикат, image: ../assets/art/art_shikat.webp, artist: yoma, book: razorvat-okovy, characters: [razorvat-okovy/shikat] }
+- { id: zakladka-leonhard, order: 15, kind: merch, title: Закладка для книги от Леонхарда, image: ../assets/merch/bookmark_leonhard.png, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/leonhard] }
+- { id: zakladka-dominik, order: 16, kind: merch, title: Закладка для книги от Доминика, image: ../assets/merch/bookmark_dominic.png, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/dominik] }
+- { id: zakladka-rozariya, order: 17, kind: merch, title: Закладка для книги от Розарии, image: ../assets/merch/bookmark_rosaria.png, artist: yoma, book: povelitel-smerti, characters: [povelitel-smerti/rozariya] }
