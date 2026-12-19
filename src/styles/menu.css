@@ -1,0 +1,67 @@
+/* The menu of phones and tablets (≤1099px). On a tap the button's three bars twist into a cross with a
+   star bursting behind it, and the full-screen list unfolds from the button in a widening circle while
+   stars light up from there outwards (Header.astro gives each its place and delay) and then twinkle; the
+   links rise in one after another. Closing folds it back into the button. With animations switched off
+   (motion.css) all of it is instant. */
+.menu-button { display: none; }
+.menu-icon, .menu-icon::before, .menu-icon::after { display: block; width: 18px; height: 2px; background: currentColor; content: ''; transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.2s ease; }
+.menu-icon::before { transform: translateY(-6px); }
+.menu-icon::after { transform: translateY(4px); }
+.menu-stars { display: none; }
+
+@media (max-width: 1099px) {
+  .menu-button { position: relative; display: inline-grid; }
+  .menu-button::after { content: ''; position: absolute; inset: -0.9rem; z-index: -1; background: var(--star) center / contain no-repeat; opacity: 0; pointer-events: none; }
+  html.menu-open .menu-button::after { animation: menu-burst 0.8s ease-out; }
+  html.menu-open .menu-icon { background-color: transparent; }
+  html.menu-open .menu-icon::before { transform: rotate(135deg); }
+  html.menu-open .menu-icon::after { transform: translateY(-2px) rotate(45deg); }
+
+  .site-nav {
+    /* the middle of the menu button, seen from the menu's own box */
+    --origin: calc(100% - clamp(1rem, 3vw, 2rem) - 1.3rem) calc(var(--header-h) / -2);
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    display: block;
+    padding: 2.6rem 2rem 3rem;
+    overflow-y: auto;
+    background: radial-gradient(90% 55% at 100% 0, rgb(28 37 82 / 0.7), transparent 75%), rgb(7 11 29 / 0.97);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: circle(0 at var(--origin));
+    /* folding back is quicker; the menu is hidden for real (focus, screen readers) once out of sight */
+    transition: clip-path 0.4s cubic-bezier(0.6, 0, 0.8, 0.3), opacity 0.25s ease 0.15s, visibility 0s linear 0.4s;
+  }
+  html.menu-open .site-nav { visibility: visible; opacity: 1; pointer-events: auto; clip-path: circle(160% at var(--origin)); transition: clip-path 0.7s cubic-bezier(0.2, 0.75, 0.25, 1), opacity 0.2s ease, visibility 0s; }
+
+  .site-nav ul { position: relative; flex-direction: column; align-items: center; gap: 1.5rem; }
+  .site-nav li { opacity: 0; translate: 0 1rem; transition: opacity 0.2s ease, translate 0.2s ease; }
+  html.menu-open .site-nav li { --delay: calc(0.12s + var(--i) * 0.045s); opacity: 1; translate: none; transition: opacity 0.45s ease var(--delay), translate 0.6s cubic-bezier(0.2, 0.75, 0.25, 1) var(--delay); }
+  .site-nav a { position: relative; font-size: 1.05rem; letter-spacing: 0.24em; }
+  /* the open page sits between two small stars (the right one closer: letter-spacing trails the word) */
+  .site-nav a[aria-current='page']::before,
+  .site-nav a[aria-current='page']::after { content: ''; position: absolute; top: 50%; width: 0.7em; height: 0.7em; margin-top: -0.35em; background: var(--star) center / contain no-repeat; }
+  .site-nav a[aria-current='page']::before { right: calc(100% + 0.7em); }
+  .site-nav a[aria-current='page']::after { left: calc(100% + 0.45em); }
+  html.menu-open .site-nav a[aria-current='page']::before,
+  html.menu-open .site-nav a[aria-current='page']::after { animation: menu-star-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.3s + var(--i) * 0.045s) both; }
+
+  .menu-stars { position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none; }
+  .menu-stars i { position: absolute; top: var(--y); left: var(--x); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background: var(--star) center / contain no-repeat; filter: drop-shadow(0 0 3px rgb(243 214 138 / 0.8)); opacity: var(--o); }
+  html.menu-open .menu-stars i { animation: menu-star-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d) both, menu-star-twinkle var(--t) ease-in-out calc(var(--d) + 0.6s) infinite alternate; }
+}
+
+@keyframes menu-star-in {
+  from { opacity: 0; scale: 0; rotate: -120deg; }
+  to { opacity: var(--o, 1); scale: 1; rotate: 0deg; }
+}
+@keyframes menu-star-twinkle {
+  from { opacity: var(--o, 1); scale: 1; }
+  to { opacity: calc(var(--o, 1) * 0.25); scale: 0.55; }
+}
+@keyframes menu-burst {
+  0% { opacity: 0; scale: 0.3; rotate: -45deg; }
+  30% { opacity: 1; }
+  100% { opacity: 0; scale: 1.5; rotate: 45deg; }
+}

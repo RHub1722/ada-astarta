@@ -2,3 +2,5 @@
 .curtain-half { flex: 1 1 50%; background-color: var(--velvet); background-image: var(--curtain-image); background-size: cover; box-shadow: 0 0 50px rgb(0 0 0 / 0.65); }
 .curtain-left { border-right: 3px solid var(--gold); background-position: left center; transform: translateX(-101%); }
 .curtain-right { border-left: 3px solid var(--gold); background-position: right center; transform: translateX(101%); }
+/* lit by transitions.ts where the two gold edges meet */
+.curtain-star { --size: clamp(52px, 11vw, 84px); position: absolute; top: 50%; left: 50%; z-index: 1; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2); background: var(--star) center / contain no-repeat; filter: drop-shadow(0 0 14px rgb(243 214 138 / 0.85)); opacity: 0; scale: 0; }

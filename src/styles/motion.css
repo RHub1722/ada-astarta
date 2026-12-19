@@ -2,7 +2,7 @@ html[data-motion='on'] [data-reveal] { opacity: 0; }
 html[data-motion='on']:not(.reveal-armed) [data-reveal] { animation: reveal-fallback 0s 2.5s forwards; }
 @keyframes reveal-fallback { to { opacity: 1; } }
 html[data-motion='on'].reveal-armed .lace-divider path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='off'] *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; scroll-behavior: auto !important; }
+html[data-motion='off'] *, html[data-motion='off'] *::before, html[data-motion='off'] *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; scroll-behavior: auto !important; }
 html[data-motion='off']::view-transition-group(*), html[data-motion='off']::view-transition-old(*), html[data-motion='off']::view-transition-new(*) { animation: none !important; }
 
 [data-tilt] { transform: perspective(900px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)); transition: transform 0.25s ease; transform-style: preserve-3d; }
@@ -21,7 +21,7 @@ html.star-cursor, html.star-cursor * { cursor: none; }
 html.star-cursor input, html.star-cursor textarea { cursor: text; }
 html.star-cursor .cursor { position: fixed; inset: 0; z-index: 200; display: block; pointer-events: none; }
 .cursor canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cursor-star { position: absolute; top: 0; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c.7 6 3.3 9 11 11-7.7 2-10.3 5-11 11-.7-6-3.3-9-11-11 7.7-2 10.3-5 11-11Z' fill='%23f3d68a'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 6px rgb(243 214 138 / 0.8)); transition: scale 0.2s ease, opacity 0.2s ease; }
+.cursor-star { position: absolute; top: 0; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; background: var(--star) center / contain no-repeat; filter: drop-shadow(0 0 6px rgb(243 214 138 / 0.8)); transition: scale 0.2s ease, opacity 0.2s ease; }
 .cursor.is-hover .cursor-star { scale: 1.6; }
 .cursor.is-text .cursor-star, .cursor.is-away .cursor-star { opacity: 0; }
 

@@ -12,6 +12,8 @@
   --container: min(1180px, 100% - 2rem);
   --header-h: 64px;
   --diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0l5 5-5 5-5-5z' fill='%23d9b25e'/%3E%3C/svg%3E");
+  /* the four-pointed star of the cursor, the curtain seam and the phone menu */
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c.7 6 3.3 9 11 11-7.7 2-10.3 5-11 11-.7-6-3.3-9-11-11 7.7-2 10.3-5 11-11Z' fill='%23f3d68a'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -73,17 +75,7 @@ html.menu-open .site-header { transition: none; }
 .site-nav a { color: var(--ivory); font-family: var(--font-display); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; }
 .site-nav a[aria-current='page'], .site-nav a:hover { color: var(--gold-light); }
 .header-tools { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
-.menu-button { display: none; }
-.menu-icon, .menu-icon::before, .menu-icon::after { display: block; width: 18px; height: 2px; background: currentColor; content: ''; }
-.menu-icon::before { transform: translateY(-6px); }
-.menu-icon::after { transform: translateY(4px); }
-@media (max-width: 1099px) {
-  .menu-button { display: inline-grid; }
-  .site-nav { position: fixed; inset: var(--header-h) 0 0; display: none; padding: 2rem; overflow-y: auto; background: rgb(7 11 29 / 0.97); }
-  html.menu-open .site-nav { display: block; }
-  .site-nav ul { flex-direction: column; gap: 1.4rem; }
-  .site-nav a { font-size: 1rem; }
-}
+/* the menu button and the full-screen menu of phones and tablets: menu.css */
 @media (min-width: 1100px) {
   .site-nav { margin-left: auto; }
   .header-tools { margin-left: 0; }

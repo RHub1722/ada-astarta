@@ -23,6 +23,67 @@ test('the curtain closes and opens when changing sections', async ({ page, isMob
   expect(await curtainLog(page)).toContain('closed');
 });
 
+/** Every frame, records the largest share of the viewport width the two curtain halves cover together. */
+async function recordCoverage(page: import('@playwright/test').Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __cover: number };
+    w.__cover = 0;
+    const tick = () => {
+      const l = document.querySelector('.curtain-left')?.getBoundingClientRect();
+      const r = document.querySelector('.curtain-right')?.getBoundingClientRect();
+      if (l && r) {
+        const covered = Math.max(0, Math.min(l.right, innerWidth)) + Math.max(0, innerWidth - Math.max(r.left, 0));
+        w.__cover = Math.max(w.__cover, covered / innerWidth);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+const coverage = (page: import('@playwright/test').Page) => page.evaluate(() => (window as unknown as { __cover: number }).__cover);
+
+/** Records whether the page swap of the next navigation ran a view-transition animation. */
+async function recordViewTransition(page: import('@playwright/test').Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __vt?: string };
+    w.__vt = 'pending';
+    document.addEventListener('astro:before-swap', (event) => {
+      const vt = (event as Event & { viewTransition?: ViewTransition }).viewTransition;
+      if (!vt) w.__vt = 'no view transition';
+      else vt.ready.then(() => (w.__vt = 'animated'), () => (w.__vt = 'skipped'));
+    }, { once: true });
+  });
+}
+const viewTransition = (page: import('@playwright/test').Page) => page.evaluate(() => (window as unknown as { __vt?: string }).__vt);
+
+test('the curtain really meets in the middle, the page changes behind it and it opens again', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop menu');
+  await page.goto('/about/');
+  await recordCoverage(page);
+  await recordViewTransition(page);
+  await page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name: 'Контакты' }).click();
+  await expect(page).toHaveURL(/\/contacts\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
+  expect(await coverage(page)).toBeGreaterThanOrEqual(0.99);
+  // the closed curtain already hides the swap: a crossfade would only freeze the curtain's opening
+  await expect.poll(() => viewTransition(page)).toMatch(/^(skipped|no view transition)$/);
+  expect(await curtainCovers(page)).toBe(false);
+});
+
+test('on a phone the curtain closes over the menu and opens on the new page', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone menu');
+  await page.goto('/about/');
+  await recordCoverage(page);
+  await page.getByRole('button', { name: 'Меню', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name: 'Контакты' }).click();
+  await expect(page).toHaveURL(/\/contacts\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
+  expect(await coverage(page)).toBeGreaterThanOrEqual(0.99);
+  expect(await curtainCovers(page)).toBe(false);
+  await expect(page.getByRole('button', { name: 'Меню', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('navigation', { name: 'Основное меню' })).toBeHidden();
+});
+
 test('opening a book morphs the cover without the curtain', async ({ page, isMobile }) => {
   test.skip(isMobile, 'same behaviour, checked once');
   await page.goto('/books/');
