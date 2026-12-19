@@ -18,11 +18,17 @@ const ready = new Promise<BackgroundController>((resolve) => {
 export const getBackground = (): BackgroundController | null => controller;
 export const whenBackgroundReady = (): Promise<BackgroundController> => ready;
 
+const NOOP: BackgroundController = { tier: 'off', igniteSequence() {} };
+
 const NO_BURST = 'a, button, input, textarea, select, label, summary, dialog, .panel, [data-no-burst]';
 
 export function mountBackground(): void {
   const root = document.querySelector<HTMLElement>('[data-bg]');
-  if (!root || root.dataset.mounted === 'true') return;
+  if (!root) {
+    resolveReady(NOOP);
+    return;
+  }
+  if (root.dataset.mounted === 'true') return;
   root.dataset.mounted = 'true';
   const stage = root.querySelector<HTMLElement>('[data-bg-stage]')!;
   const img = root.querySelector<HTMLImageElement>('.bg-image')!;
@@ -35,6 +41,7 @@ export function mountBackground(): void {
     .catch((error) => {
       console.warn('Background disabled:', error);
       root.dataset.tier = 'off';
+      resolveReady(NOOP);
     });
 }
 
@@ -43,12 +50,14 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
   const nav = navigator as Navigator & { deviceMemory?: number };
   const t0 = performance.now();
   let gl: CurtainGL | null = null;
+  let glFailed = false;
   let tier: Tier = 'off';
   let opts: FxOptions = fxOptions('off', false);
   let downgraded = false;
   let mouse: { x: number; y: number } | null = null;
   let dpr = 1;
   let raf = 0;
+  let touchTimer = 0;
   let last = t0;
   const probe: number[] = [];
 
@@ -65,7 +74,7 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     const t = (now - t0) / 1000;
-    gl?.render({ time: t, sway: opts.sway ? 1 : 0, light: opts.light && mouse ? 1 : 0, mouseX: (mouse?.x ?? 0) * dpr, mouseY: (mouse?.y ?? 0) * dpr });
+    if (gl && tier === 'full') gl.render({ time: t, sway: opts.sway ? 1 : 0, light: opts.light && mouse ? 1 : 0, mouseX: (mouse?.x ?? 0) * dpr, mouseY: (mouse?.y ?? 0) * dpr });
     const busy = stars.frame(dt, t, mouse, opts);
     if (tier === 'full' && probe.length < 90) {
       probe.push(dt * 1000);
@@ -74,7 +83,7 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
         apply();
       }
     }
-    if (gl || busy) kick();
+    if (!document.hidden && ((gl && tier === 'full') || busy)) raf = requestAnimationFrame(frame);
   };
 
   const kick = () => {
@@ -86,18 +95,16 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
   const apply = () => {
     let next = pickTier({ motion: motionAllowed(), deviceMemory: nav.deviceMemory, cores: navigator.hardwareConcurrency });
     if (downgraded && next === 'full') next = 'low';
-    if (next === 'full' && !gl) {
+    if (next === 'full' && !gl && !glFailed) {
       gl = CurtainGL.create(glCanvas, img, data.bandTop);
-      if (!gl) next = 'low';
+      if (!gl) glFailed = true;
     }
-    if (next !== 'full' && gl) {
-      gl.destroy();
-      gl = null;
-    }
+    if (next === 'full' && !gl) next = 'low';
     tier = next;
     opts = fxOptions(tier, userDisabledMotion());
+    if (opts.particleRate === 0) stars.clearParticles();
     root.dataset.tier = tier;
-    glCanvas.hidden = gl === null;
+    glCanvas.hidden = !(tier === 'full' && gl);
     resize();
     kick();
   };
@@ -118,7 +125,8 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
     mouse = local(e);
     kick();
   }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => {
+  document.documentElement.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'touch') return;
     mouse = null;
     kick();
   });
@@ -126,7 +134,8 @@ function start(root: HTMLElement, stage: HTMLElement, img: HTMLImageElement, glC
     const p = local(e);
     if (e.pointerType === 'touch') {
       mouse = p;
-      window.setTimeout(() => {
+      window.clearTimeout(touchTimer);
+      touchTimer = window.setTimeout(() => {
         mouse = null;
         kick();
       }, 700);

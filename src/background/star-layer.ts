@@ -100,6 +100,10 @@ export class StarLayer {
     this.layout = coverLayout(viewW, viewH, this.data.width, this.data.height);
   }
 
+  clearParticles(): void {
+    this.parts.length = 0;
+  }
+
   /** Stars light up stream by stream from top to bottom (intro). */
   igniteSequence(now: number, totalSec: number): void {
     for (const s of this.stars) s.igniteAt = now + (s.y / this.data.bandTop) * totalSec;
@@ -148,7 +152,7 @@ export class StarLayer {
         else s.igniteAt = 0;
       }
       s.heat = stepHeat(s.heat, target);
-      if (s.heat > 0 || target > 0) busy = true;
+      if (Math.abs(s.heat - target) > 0.002) busy = true;
 
       if (s.type === 'moon') {
         const pulse = o.moonPulse ? 0.15 * Math.sin(now * 0.8 + s.phase) : 0;
@@ -166,7 +170,7 @@ export class StarLayer {
       ctx.globalAlpha = Math.min(1, s.heat);
       ctx.save();
       ctx.translate(sx, sy);
-      ctx.rotate(s.spin + now * 0.15 + s.heat * 0.6);
+      ctx.rotate(s.spin + (o.moonPulse ? now * 0.15 : 0) + s.heat * 0.6);
       ctx.drawImage(this.flare, -f, -f, f * 2, f * 2);
       ctx.restore();
     }

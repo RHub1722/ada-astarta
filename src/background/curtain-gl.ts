@@ -99,8 +99,4 @@ export class CurtainGL {
     gl.uniform2f(u.uMouse, f.mouseX, f.mouseY);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-
-  destroy(): void {
-    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
-  }
 }
