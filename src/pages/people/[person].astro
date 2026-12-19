@@ -1,0 +1,40 @@
+---
+import ArtworkGrid from '../../components/ArtworkGrid.astro';
+import BookCard from '../../components/BookCard.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PlatformLinks from '../../components/PlatformLinks.astro';
+import ShootCard from '../../components/ShootCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { joinRu, ROLE_TEXT } from '../../lib/content';
+import { getArtworks, getBooks, getNews, getPeopleList, getShoots, type Person } from '../../lib/data';
+import { routes } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const people = await getPeopleList();
+  return people.map((person) => ({ params: { person: person.id }, props: { person } }));
+}
+
+interface Props {
+  person: Person;
+}
+
+const { person } = Astro.props;
+const [books, artworks, shoots, news] = await Promise.all([getBooks(), getArtworks(), getShoots(), getNews()]);
+const covers = books.filter((b) => b.data.coverArtist.id === person.id);
+const art = artworks.filter((a) => a.data.artist.id === person.id);
+const cosplayed = shoots.filter((s) => s.data.cosplayers.some((c) => c.id === person.id));
+const photographed = shoots.filter((s) => s.data.photographer.id === person.id);
+const newsArt = news.filter((n) => n.data.imageArtist?.id === person.id);
+const roles = joinRu(person.data.roles.map((r) => ROLE_TEXT[r]));
+---
+
+<BaseLayout title={person.data.name} description={`${roles}: работы ${person.data.name} на сайте Ады Астарты.`}>
+  <PageHeader title={person.data.name} lead={roles} crumbs={[{ label: 'Главная', href: routes.home() }, { label: person.data.name }]} />
+  {person.data.links.length > 0 && (<section class="panel"><h2>Ссылки</h2><PlatformLinks items={person.data.links} /></section>)}
+  {covers.length > 0 && (<section class="panel"><h2>Обложки книг</h2><div class="book-grid">{covers.map((b) => <BookCard book={b} headingLevel="h3" />)}</div></section>)}
+  {art.length > 0 && (<section class="panel"><h2>Иллюстрации и мерч</h2><ArtworkGrid artworks={art} group={`person-${person.id}`} /></section>)}
+  {newsArt.length > 0 && (<section class="panel"><h2>Иллюстрации к новостям</h2><div class="news-grid">{newsArt.map((n) => <NewsCard entry={n} />)}</div></section>)}
+  {cosplayed.length > 0 && (<section class="panel"><h2>Косплей</h2><div class="shoot-grid">{cosplayed.map((s) => <ShootCard shoot={s} />)}</div></section>)}
+  {photographed.length > 0 && (<section class="panel"><h2>Фотосъёмки</h2><div class="shoot-grid">{photographed.map((s) => <ShootCard shoot={s} />)}</div></section>)}
+</BaseLayout>

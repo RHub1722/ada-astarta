@@ -1,11 +1,57 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import BookCard from '../components/BookCard.astro';
+import Credits from '../components/Credits.astro';
+import NewsCard from '../components/NewsCard.astro';
+import PlatformLinks from '../components/PlatformLinks.astro';
 import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getBooks, getNews, getShoots } from '../lib/data';
+import { routes } from '../lib/paths';
+
+const [books, news, shoots] = await Promise.all([getBooks(), getNews(), getShoots()]);
+const latestNews = news.slice(0, 2);
+const featured = shoots[0];
 ---
 
 <BaseLayout page="home">
-  <section class="hero">
-    <h1 class="hero-title">{site.author}</h1>
-    <p class="hero-tagline">{site.tagline}</p>
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="kicker" data-intro-fade>{site.kicker}</p>
+    <h1 id="hero-title" class="hero-title" data-intro-title>{site.author}</h1>
+    <p class="hero-tagline" data-intro-fade>{site.tagline}</p>
+    <div class="hero-actions" data-intro-fade>
+      <a class="btn" href={routes.books()}>Книги</a>
+      <a class="btn" href={site.telegram.href} target="_blank" rel="noopener">Telegram-канал</a>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="news-title">
+    <h2 id="news-title">Новости</h2>
+    <div class="news-grid">{latestNews.map((n) => <NewsCard entry={n} />)}</div>
+    <p><a href={routes.news()}>Все новости →</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="books-title">
+    <h2 id="books-title">Книги</h2>
+    <div class="book-grid">{books.map((b) => <BookCard book={b} headingLevel="h3" />)}</div>
+  </section>
+
+  {
+    featured && (
+      <section class="panel teaser" aria-labelledby="teaser-title">
+        <Image src={featured.data.photos[0].src} alt={featured.data.photos[0].alt} width={640} data-parallax />
+        <div>
+          <span class="kicker">Косплей</span>
+          <h2 id="teaser-title">{featured.data.title}</h2>
+          <Credits shoot={featured} />
+          <a class="btn" href={routes.shoot(featured.id)}>Смотреть фотосет</a>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="panel" aria-labelledby="read-title">
+    <h2 id="read-title">Где читать</h2>
+    <PlatformLinks items={site.readPlatforms} />
   </section>
 </BaseLayout>

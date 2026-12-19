@@ -1,0 +1,29 @@
+---
+import ArtworkGrid from '../components/ArtworkGrid.astro';
+import FilterChips from '../components/FilterChips.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getArtworks, getBooks, getPeople } from '../lib/data';
+import { routes } from '../lib/paths';
+
+const [artworks, books, people] = await Promise.all([getArtworks(), getBooks(), getPeople()]);
+const bookOptions = books
+  .filter((b) => artworks.some((a) => a.data.book.id === b.id))
+  .map((b) => ({ value: b.id, label: b.data.title }));
+const artistOptions = [...new Set(artworks.map((a) => a.data.artist.id))].map((id) => ({
+  value: id,
+  label: people.get(id)?.data.name ?? id,
+}));
+---
+
+<BaseLayout title="Галерея" description="Иллюстрации и мерч по книгам Ады Астарты.">
+  <PageHeader title="Галерея" lead={site.galleryNote} crumbs={[{ label: 'Главная', href: routes.home() }, { label: 'Галерея' }]} />
+  <section class="panel" data-filter-scope aria-label="Иллюстрации и мерч">
+    <FilterChips group="kind" label="Тип" options={[{ value: 'illustration', label: 'Иллюстрации' }, { value: 'merch', label: 'Мерч' }]} />
+    <FilterChips group="book" label="Книга" options={bookOptions} />
+    <FilterChips group="artist" label="Художник" options={artistOptions} />
+    <ArtworkGrid artworks={artworks} group="gallery" filterable />
+    <p class="muted" data-filter-empty hidden>Ничего не нашлось — попробуйте другой фильтр.</p>
+  </section>
+</BaseLayout>

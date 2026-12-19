@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { getPeople, type News } from '../lib/data';
+import { routes } from '../lib/paths';
+
+interface Props {
+  entry: News;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { entry, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const { Content } = await render(entry);
+const artist = entry.data.imageArtist ? (await getPeople()).get(entry.data.imageArtist.id) : undefined;
+---
+
+<article class="news-card" id={entry.id} data-reveal>
+  {
+    entry.data.image && (
+      <figure>
+        <Image src={entry.data.image} alt={entry.data.imageAlt ?? ''} width={720} />
+        {artist && (
+          <figcaption class="muted">
+            Художник иллюстрации:{" "}
+            <a href={routes.person(artist.id)}>{artist.data.name}</a>
+          </figcaption>
+        )}
+      </figure>
+    )
+  }
+  <div>
+    <span class="kicker">Новость</span>
+    <Heading>{entry.data.title}</Heading>
+    <Content />
+  </div>
+</article>

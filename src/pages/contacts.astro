@@ -1,0 +1,40 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import PlatformLinks from '../components/PlatformLinks.astro';
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { routes } from '../lib/paths';
+---
+
+<BaseLayout title="Контакты" description="Почта, Telegram и соцсети Ады Астарты.">
+  <PageHeader title="Контакты" lead="Почта, Telegram и соцсети." crumbs={[{ label: 'Главная', href: routes.home() }, { label: 'Контакты' }]} />
+  <section class="panel" aria-labelledby="write-title">
+    <h2 id="write-title">Написать</h2>
+    <ul class="contact-list">
+      <li>
+        Почта:{" "}
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </li>
+      <li>
+        Telegram-канал:{" "}
+        <a href={site.telegram.href} target="_blank" rel="noopener">{site.telegram.label}</a>
+      </li>
+    </ul>
+  </section>
+  <section class="panel" aria-labelledby="collab-title">
+    <h2 id="collab-title">Сотрудничество</h2>
+    <p>{site.collaboration}</p>
+    <p>
+      Косплеерам: если хотите воплотить кого-то из моих персонажей — напишите, расскажу о героях и помогу с референсами.{" "}
+      <a href={routes.cosplay()}>Косплей на сайте →</a>
+    </p>
+  </section>
+  <section class="panel" aria-labelledby="social-title">
+    <h2 id="social-title">Социальные сети</h2>
+    <PlatformLinks items={site.socials} />
+  </section>
+  <section class="panel" aria-labelledby="read-title">
+    <h2 id="read-title">Где читать</h2>
+    <PlatformLinks items={site.readPlatforms} />
+  </section>
+</BaseLayout>

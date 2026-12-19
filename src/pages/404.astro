@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { routes } from '../lib/paths';
+---
+
+<BaseLayout title="Страница не найдена">
+  <section class="panel not-found">
+    <h1>Страница не найдена</h1>
+    <p>Похоже, эта страница затерялась за занавесом.</p>
+    <p>
+      <a class="btn" href={routes.home()}>На главную</a>{" "}
+      <button type="button" class="btn" data-search-open>Поиск по сайту</button>
+    </p>
+  </section>
+</BaseLayout>

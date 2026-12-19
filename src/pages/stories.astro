@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPlans, getStories } from '../lib/data';
+import { routes } from '../lib/paths';
+
+const [stories, plans] = await Promise.all([getStories(), getPlans()]);
+const planned = plans.filter((p) => p.data.group === 'story');
+---
+
+<BaseLayout title="Рассказы" description="Рассказы Ады Астарты.">
+  <PageHeader title="Рассказы" lead={site.storiesNote} crumbs={[{ label: 'Главная', href: routes.home() }, { label: 'Рассказы' }]} />
+  <section class="panel" aria-labelledby="written-title">
+    <h2 id="written-title">Написанные</h2>
+    <ul class="story-grid">
+      {
+        stories.map((s) => (
+          <li id={s.id} class="story-card" data-reveal>
+            <Image src={s.data.cover} alt={s.data.coverAlt} width={400} />
+            <h3 class="story-title">{s.data.title}</h3>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  {
+    planned.length > 0 && (
+      <section class="panel" aria-labelledby="planned-title">
+        <h2 id="planned-title">Задуманные</h2>
+        <ul>{planned.map((p) => <li>{p.data.title}</li>)}</ul>
+      </section>
+    )
+  }
+</BaseLayout>
