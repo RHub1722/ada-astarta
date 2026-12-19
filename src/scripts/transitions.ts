@@ -1,8 +1,9 @@
 import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { motionAllowed } from '../lib/motion';
-import { shouldUseCurtain } from './transition-rules';
+import { shouldUseCurtain, TOUCH_QUERY } from './transition-rules';
 
-/* The curtain moves with the Web Animations API on transform, opacity, scale and rotate, which the
+/* Phones and tablets change sections behind a closing curtain (transition-rules.ts); computers keep
+   Astro's crossfade. The curtain moves with the Web Animations API on transform, opacity, scale and rotate, which the
    browser runs off the main thread: on a phone the new page's scripts start while the curtain opens
    and would stall a requestAnimationFrame tween. Every move starts from where the element is now, so an
    interrupted move carries on from there, and leaves its end state as inline style, which survives the
@@ -108,6 +109,7 @@ document.addEventListener('astro:before-preparation', (event) => {
   const morph = Boolean(e.sourceElement?.closest('[data-transition="morph"]'));
   const use = shouldUseCurtain({
     motion: motionAllowed(),
+    touch: window.matchMedia(TOUCH_QUERY).matches,
     morph,
     samePage: e.from.pathname === e.to.pathname,
     hidden: document.hidden,

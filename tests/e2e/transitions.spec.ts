@@ -13,16 +13,6 @@ async function recordCurtain(page: import('@playwright/test').Page) {
 const curtainLog = (page: import('@playwright/test').Page) =>
   page.evaluate(() => (window as unknown as { __curtain: string[] }).__curtain);
 
-test('the curtain closes and opens when changing sections', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'desktop menu');
-  await page.goto('/about/');
-  await recordCurtain(page);
-  await page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name: 'Контакты' }).click();
-  await expect(page).toHaveURL(/\/contacts\/$/);
-  await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
-  expect(await curtainLog(page)).toContain('closed');
-});
-
 /** Every frame, records the largest share of the viewport width the two curtain halves cover together. */
 async function recordCoverage(page: import('@playwright/test').Page) {
   await page.evaluate(() => {
@@ -56,29 +46,33 @@ async function recordViewTransition(page: import('@playwright/test').Page) {
 }
 const viewTransition = (page: import('@playwright/test').Page) => page.evaluate(() => (window as unknown as { __vt?: string }).__vt);
 
-test('the curtain really meets in the middle, the page changes behind it and it opens again', async ({ page, isMobile }) => {
+test('on a computer sections change with a crossfade, without the curtain', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop menu');
   await page.goto('/about/');
+  await recordCurtain(page);
   await recordCoverage(page);
   await recordViewTransition(page);
   await page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name: 'Контакты' }).click();
   await expect(page).toHaveURL(/\/contacts\/$/);
-  await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
-  expect(await coverage(page)).toBeGreaterThanOrEqual(0.99);
-  // the closed curtain already hides the swap: a crossfade would only freeze the curtain's opening
-  await expect.poll(() => viewTransition(page)).toMatch(/^(skipped|no view transition)$/);
-  expect(await curtainCovers(page)).toBe(false);
+  await expect.poll(() => viewTransition(page)).toBe('animated');
+  expect(await curtainLog(page)).not.toContain('closing');
+  expect(await coverage(page)).toBe(0);
 });
 
-test('on a phone the curtain closes over the menu and opens on the new page', async ({ page, isMobile }) => {
+test('on a phone the curtain meets in the middle over the menu, the page changes behind it and it opens', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone menu');
   await page.goto('/about/');
+  await recordCurtain(page);
   await recordCoverage(page);
+  await recordViewTransition(page);
   await page.getByRole('button', { name: 'Меню', exact: true }).click();
   await page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name: 'Контакты' }).click();
   await expect(page).toHaveURL(/\/contacts\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
+  expect(await curtainLog(page)).toContain('closed');
   expect(await coverage(page)).toBeGreaterThanOrEqual(0.99);
+  // the closed curtain already hides the swap: a crossfade would only freeze the curtain's opening
+  await expect.poll(() => viewTransition(page)).toMatch(/^(skipped|no view transition)$/);
   expect(await curtainCovers(page)).toBe(false);
   await expect(page.getByRole('button', { name: 'Меню', exact: true })).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByRole('navigation', { name: 'Основное меню' })).toBeHidden();
@@ -132,19 +126,22 @@ async function curtainCovers(page: import('@playwright/test').Page) {
   return box ? box.x + box.width > 0 : false;
 }
 
-test('back navigation leaves the curtain open', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'desktop menu');
+test('back navigation goes without the curtain and leaves it open', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the curtain is the phone transition');
   await page.goto('/about/');
+  await page.getByRole('button', { name: 'Меню', exact: true }).click();
   await menu(page, 'Контакты').click();
   await expect(page).toHaveURL(/\/contacts\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
+  await recordCurtain(page);
   await page.goBack();
   await expect(page).toHaveURL(/\/about\/$/);
-  await expect(page.locator('html')).toHaveAttribute('data-curtain', 'open');
+  expect(await curtainLog(page)).not.toContain('closing');
   expect(await curtainCovers(page)).toBe(false);
 });
 
 test('rapid double navigation ends on the last page with the curtain open', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'desktop menu');
+  test.skip(!isMobile, 'the curtain is the phone transition');
   await page.goto('/about/');
   await page.evaluate(() => {
     const links = document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Основное меню"] a');
@@ -165,8 +162,8 @@ test.describe('reduced motion', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toBeVisible();
     expect(await h1.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-    test.skip(isMobile, 'desktop menu');
     await recordCurtain(page);
+    if (isMobile) await page.getByRole('button', { name: 'Меню', exact: true }).click();
     await menu(page, 'Контакты').click();
     await expect(page).toHaveURL(/\/contacts\/$/);
     expect(await curtainLog(page)).not.toContain('closing');
