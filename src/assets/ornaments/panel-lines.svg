@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c8"/>
+      <stop offset="0.35" stop-color="#d9b25e"/>
+      <stop offset="0.65" stop-color="#a87b34"/>
+      <stop offset="1" stop-color="#f0d189"/>
+    </linearGradient>
+  </defs>
+  <!-- outer line with drawn-in (concave) corners, 4 units in from the edge -->
+  <path d="M12 4H108A8 8 0 0 0 116 12V108A8 8 0 0 0 108 116H12A8 8 0 0 0 4 108V12A8 8 0 0 0 12 4Z" fill="none" stroke="url(#gold)" stroke-width="2.2"/>
+  <!-- inner line, same shape -->
+  <path d="M20 10H100A10 10 0 0 0 110 20V100A10 10 0 0 0 100 110H20A10 10 0 0 0 10 100V20A10 10 0 0 0 20 10Z" fill="none" stroke="#d9b25e" stroke-opacity="0.6" stroke-width="1"/>
+  <!-- sparks in the corner notches -->
+  <g fill="#fff3c8">
+    <path d="M5.5 2Q6 5 9 5.5Q6 6 5.5 9Q5 6 2 5.5Q5 5 5.5 2Z"/>
+    <path d="M114.5 2Q115 5 118 5.5Q115 6 114.5 9Q114 6 111 5.5Q114 5 114.5 2Z"/>
+    <path d="M5.5 111Q6 114 9 114.5Q6 115 5.5 118Q5 115 2 114.5Q5 114 5.5 111Z"/>
+    <path d="M114.5 111Q115 114 118 114.5Q115 115 114.5 118Q114 115 111 114.5Q114 114 114.5 111Z"/>
+  </g>
+</svg>

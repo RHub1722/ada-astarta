@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 24" width="80" height="24">
+  <defs>
+    <linearGradient id="glint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff3c8" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#fff3c8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3c8"/>
+      <stop offset="0.5" stop-color="#d9b25e"/>
+      <stop offset="1" stop-color="#f6dc98"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#fff3c8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff3c8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- light running along the frame line -->
+  <ellipse cx="40" cy="12" rx="38" ry="5" fill="url(#halo)"/>
+  <rect x="2" y="11.1" width="76" height="1.8" fill="url(#glint)"/>
+  <!-- the gem: a rhombus with drawn-in sides and a spark inside -->
+  <path d="M40 1.5C41.8 6.5 44.5 9.6 50 12C44.5 14.4 41.8 17.5 40 22.5C38.2 17.5 35.5 14.4 30 12C35.5 9.6 38.2 6.5 40 1.5Z" fill="#0d1843" stroke="url(#gold)" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M40 7.6Q40.7 11.3 44.4 12Q40.7 12.7 40 16.4Q39.3 12.7 35.6 12Q39.3 11.3 40 7.6Z" fill="#fff3c8"/>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- the panel's navy body, with drawn-in (concave) corners; the gold lines are panel-lines.svg -->
+  <path d="M12 4H108A8 8 0 0 0 116 12V108A8 8 0 0 0 108 116H12A8 8 0 0 0 4 108V12A8 8 0 0 0 12 4Z" fill="#0b1540" fill-opacity="0.84"/>
+</svg>
