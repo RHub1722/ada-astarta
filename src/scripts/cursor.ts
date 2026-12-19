@@ -58,7 +58,8 @@ export function initCursor(): void {
 
   window.addEventListener('pointermove', (e) => {
     if (!enabled() || e.pointerType !== 'mouse') return;
-    star.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    // `translate`, not `transform`: the hover `scale` is applied outside `transform` and would multiply the offset
+    star.style.translate = `${e.clientX}px ${e.clientY}px`;
     const target = e.target as Element | null;
     root.classList.toggle('is-hover', !!target?.closest('a, button, [role="button"], [data-tilt], label, summary'));
     root.classList.toggle('is-text', !!target?.closest('input, textarea, [contenteditable="true"]'));

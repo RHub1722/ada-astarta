@@ -21,6 +21,24 @@ test('the star cursor replaces the mouse pointer on desktop', async ({ page, isM
   await expect(page.locator('html')).toHaveClass(/star-cursor/);
 });
 
+test('the star cursor grows over a link without leaving the pointer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no mouse on phones');
+  await page.goto('/');
+  const link = page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name: 'Книги' });
+  const box = (await link.boundingBox())!;
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + box.height / 2);
+  await page.mouse.move(x - 40, y + 60);
+  await page.mouse.move(x, y, { steps: 4 });
+  const star = page.locator('.cursor-star');
+  await expect
+    .poll(async () => {
+      const b = (await star.boundingBox())!;
+      return { grown: b.width > 30, dx: Math.round(Math.abs(b.x + b.width / 2 - x)), dy: Math.round(Math.abs(b.y + b.height / 2 - y)) };
+    })
+    .toEqual({ grown: true, dx: 0, dy: 0 });
+});
+
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
